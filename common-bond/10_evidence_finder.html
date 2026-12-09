@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evidence Finder — A Common Bond</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf8f5;--surface:#ffffff;--ink:#1a1a2e;--ink-light:#555568;--accent:#b8860b;--accent-light:#daa520;--accent-bg:#fdf6e3;--success:#2d6a4f;--success-bg:#d8f3dc;--error:#9b2226;--error-bg:#fde8e8;--border:#e0ddd6;--radius:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding:20px 14px 60px;max-width:680px;margin:0 auto}
+h1{font-family:'Playfair Display',serif;font-weight:900;font-size:1.7rem;text-align:center;margin-bottom:4px}
+.subtitle{text-align:center;color:var(--ink-light);font-size:0.92rem;margin-bottom:4px}
+.instructions{text-align:center;color:var(--ink-light);font-size:0.85rem;margin-bottom:18px;font-style:italic}
+
+.progress-bar{background:var(--surface);border-radius:20px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;box-shadow:0 1px 6px rgba(0,0,0,0.05)}
+.progress-text{font-size:0.88rem;font-weight:600;color:var(--ink-light)}
+.score-text{font-size:0.88rem;font-weight:700;color:var(--accent)}
+.progress-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;background:var(--accent);border-radius:3px;transition:width 0.4s}
+
+/* Claim box */
+.claim-box{background:var(--ink);color:white;border-radius:var(--radius);padding:20px 22px;margin-bottom:16px;position:relative;overflow:hidden}
+.claim-box::before{content:'';position:absolute;top:-20%;left:-10%;width:130%;height:160%;background:radial-gradient(ellipse at 30% 40%,rgba(218,165,32,0.12) 0%,transparent 60%);pointer-events:none}
+.claim-label{font-size:0.75rem;font-weight:700;color:var(--accent-light);letter-spacing:0.05em;text-transform:uppercase;margin-bottom:6px;position:relative}
+.claim-text{font-size:1rem;line-height:1.5;font-weight:500;position:relative}
+.claim-source{font-size:0.82rem;color:rgba(255,255,255,0.6);margin-top:8px;position:relative;font-style:italic}
+
+/* Instruction */
+.pick-label{font-weight:700;font-size:0.88rem;color:var(--ink-light);margin-bottom:10px;text-align:center}
+
+/* Evidence choices */
+.choices{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.choice{padding:14px 16px;background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);font-size:0.92rem;line-height:1.5;cursor:pointer;transition:all 0.2s;font-style:italic;color:var(--ink)}
+.choice:hover:not(.disabled){border-color:var(--accent-light);background:var(--accent-bg)}
+.choice.disabled{cursor:default}
+.choice.correct{border-color:var(--success);background:var(--success-bg);color:var(--success);font-weight:500}
+.choice.wrong{border-color:var(--error);background:var(--error-bg);color:var(--error)}
+.choice.reveal{border-color:var(--success);background:var(--success-bg);color:var(--success);font-weight:500}
+
+/* Feedback */
+.feedback-box{padding:16px 18px;border-radius:8px;margin-bottom:16px;display:none}
+.feedback-box.show{display:block;animation:fadeIn 0.3s ease}
+.feedback-box.correct{background:var(--success-bg);border-left:4px solid var(--success)}
+.feedback-box.wrong{background:var(--error-bg);border-left:4px solid var(--error)}
+.feedback-box .fb-title{font-weight:700;font-size:0.95rem;margin-bottom:6px}
+.feedback-box.correct .fb-title{color:var(--success)}
+.feedback-box.wrong .fb-title{color:var(--error)}
+.feedback-box .fb-explain{font-size:0.88rem;line-height:1.6;color:var(--ink)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Controls */
+.controls{text-align:center}
+.btn{padding:11px 28px;border-radius:24px;font-family:'Source Sans 3',sans-serif;font-size:0.92rem;font-weight:700;cursor:pointer;border:none;background:var(--accent);color:white;transition:all 0.2s}
+.btn:hover{background:var(--accent-light)}
+.btn:disabled{opacity:0.4;cursor:default}
+
+/* Completion */
+.completion{display:none;text-align:center;padding:32px 24px;background:var(--surface);border-radius:var(--radius);box-shadow:0 4px 20px rgba(0,0,0,0.08)}
+.completion.show{display:block;animation:popIn 0.5s ease}
+.completion h2{font-family:'Playfair Display',serif;font-size:1.6rem;margin-bottom:10px}
+.completion .final-score{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;margin:16px 0}
+.completion .final-score.great{color:var(--success)}
+.completion .final-score.ok{color:var(--accent)}
+.completion .final-score.low{color:var(--error)}
+@keyframes popIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+
+/* Tips */
+.tip{background:var(--accent-bg);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:18px;font-size:0.85rem;line-height:1.5}
+.tip strong{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<h1>Evidence Finder</h1>
+<p class="subtitle">A Common Bond &amp; New Immigrants Share Their Stories</p>
+<p class="instructions">Read each claim, then pick the quote that BEST supports it. This is the skill the test's two-part questions are testing!</p>
+
+<div class="tip">
+  <strong>💡 Strategy:</strong> The right evidence directly proves the claim. Be careful — sometimes the wrong answers sound related but don't actually prove the specific point.
+</div>
+
+<div id="gameArea">
+  <div class="progress-bar">
+    <div>
+      <div class="progress-text" id="progressText">Question 1 of 10</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="score-text" id="scoreText">Score: 0</div>
+  </div>
+
+  <div class="claim-box">
+    <div class="claim-label">The Claim</div>
+    <div class="claim-text" id="claimText"></div>
+    <div class="claim-source" id="claimSource"></div>
+  </div>
+
+  <div class="pick-label">Which quote best supports this claim?</div>
+  <div class="choices" id="choices"></div>
+
+  <div class="feedback-box" id="feedback">
+    <div class="fb-title" id="fbTitle"></div>
+    <div class="fb-explain" id="fbExplain"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
+  </div>
+</div>
+
+<div class="completion" id="completion">
+  <h2>Great work!</h2>
+  <div class="final-score" id="finalScore"></div>
+  <p id="finalMsg" style="color:var(--ink-light);margin-bottom:20px"></p>
+  <button class="btn" onclick="location.reload()">Try Again</button>
+</div>
+
+<script>
+const QUESTIONS = [
+ {
+  "claim": "The students at the International High School come from very different backgrounds.",
+  "source": "Part 1: A Second Home",
+  "choices": [
+   "“Started in 2004, the school serves recent immigrants and refugees to the United States.”",
+   "“Some are Christian or Jewish, others Buddhist or Muslim.”",
+   "“They are all learning English together.”",
+   "“Imagine walking down those halls: They’re noisy!”"
+  ],
+  "correct": 1,
+  "explain": "Listing different religions directly shows a range of backgrounds. The other quotes describe the school but don’t prove the students are different from each other."
+ },
+ {
+  "claim": "For many of these students, English is not their second language.",
+  "source": "Part 1: A Second Home",
+  "choices": [
+   "“Maybe you’ve heard the term ESL, which stands for ‘English as a second language.’”",
+   "“In some cases, it’s their third, fourth, or fifth.”",
+   "“The better term for these students is ‘ELL’ for English language learner.”",
+   "“Learning a new language is hard enough . . .”"
+  ],
+  "correct": 1,
+  "explain": "Saying English is their third, fourth, or fifth language proves it isn’t their second. The first choice only defines ESL."
+ },
+ {
+  "claim": "The school works hard to build close relationships.",
+  "source": "Part 1: A Second Home",
+  "choices": [
+   "“What makes our school a welcoming place and feel like home is in the importance we put on relationships . . .”",
+   "“A good number of students also work after school . . .”",
+   "“They have to take a bus or subway to school . . .”",
+   "“Generally, they’ve been in this country for less than four years . . .”"
+  ],
+  "correct": 0,
+  "explain": "The principal directly says the school puts importance on relationships. The others describe students’ lives, not relationships at school."
+ },
+ {
+  "claim": "Students blend American customs with traditions from their home countries.",
+  "source": "Part 2: A New Identity",
+  "choices": [
+   "“The prom committee . . . watched Hollywood prom movies as research.”",
+   "“. . . a girl from Bangladesh opted to wear a sari as her prom dress . . .”",
+   "“Like most kids, International High School students worry about what to wear on the first day of school . . .”",
+   "“They also worry about getting good grades and getting into college.”"
+  ],
+  "correct": 1,
+  "explain": "Wearing a sari to an American prom blends both cultures. Watching prom movies is only the American side."
+ },
+ {
+  "claim": "Immigrant students have many of the same worries as other teenagers.",
+  "source": "Part 2: A New Identity",
+  "choices": [
+   "“Indeed, most of the students are learning a new culture . . .”",
+   "“Like most kids, International High School students worry about what to wear on the first day of school and where to sit in the cafeteria . . .”",
+   "“For Lobsang, who’s originally from Tibet, that was the best part . . .”",
+   "“It’s amazing how many different stories are inside of one school . . .”"
+  ],
+  "correct": 1,
+  "explain": "“Like most kids” plus everyday worries (clothes, where to sit) proves they share teen worries."
+ },
+ {
+  "claim": "Using their native languages helps students learn.",
+  "source": "Part 3: A Global Perspective",
+  "choices": [
+   "“You want students to use all of the tools they have; that’s part of what education should teach you . . .”",
+   "“In the classroom, students frequently work in small groups . . .”",
+   "“I was in chess club, photography club, magazine club, dance club, and fashion club.”",
+   "“Now that he has graduated, Lobsang is looking forward to college . . .”"
+  ],
+  "correct": 0,
+  "explain": "Luft says students should use all their tools, and he goes on to say their language is one of the most important ones."
+ },
+ {
+  "claim": "The school’s approach leads to strong results.",
+  "source": "Part 3: A Global Perspective",
+  "choices": [
+   "“Our belief is that language and content cannot be separated . . .”",
+   "“. . . International High School students graduate at a higher percentage than ELL students at other schools in the area (74% compared to approximately 31%).”",
+   "“There’s a myth that students can’t learn meaningful content until they learn English . . .”",
+   "“Teenage immigrants know a lot about life and academics from their home country.”"
+  ],
+  "correct": 1,
+  "explain": "Results need evidence. The graduation rates (74% vs. 31%) are the proof. The other quotes explain beliefs, not results."
+ },
+ {
+  "claim": "For some students, their native language is a big part of who they are.",
+  "source": "Part 3: A Global Perspective",
+  "choices": [
+   "“For some students, their native language is their identity.”",
+   "“In Queens, there’s a lot of Tibetan restaurants . . .”",
+   "“Daniel, from the Dominican Republic, brings mangú.”",
+   "“They called it ‘immigrant high school’ . . .”"
+  ],
+  "correct": 0,
+  "explain": "This sentence states the claim directly. The others are about food or teasing, not language and identity."
+ },
+ {
+  "claim": "Students keep their traditions alive through food.",
+  "source": "Part 3: A Global Perspective",
+  "choices": [
+   "“Even though the pizza and the burger taste delicious, we still eat traditional food to keep the tradition alive.”",
+   "“Another way students connect to their home countries is through food.”",
+   "“I made a lot of friends from different countries . . .”",
+   "“She also celebrates religious holidays such as Eid al-Fitr . . .”"
+  ],
+  "correct": 0,
+  "explain": "Lobsang says they eat traditional food “to keep the tradition alive,” which proves the claim. Choice B introduces the topic but doesn’t prove that traditions are kept alive."
+ },
+ {
+  "claim": "Going to school with classmates from many countries helps students understand the world.",
+  "source": "Part 3: A Global Perspective",
+  "choices": [
+   "“They called it ‘immigrant high school,’ but they don’t know how helpful the school is.”",
+   "“. . . it gives you more information to understand the world better.”",
+   "“Now that he has graduated, Lobsang is looking forward to college . . .”",
+   "“The International High School at Prospect Heights sometimes hosts food festivals . . .”"
+  ],
+  "correct": 1,
+  "explain": "Lobsang says classmates from different countries give him “more information to understand the world better.” The first choice says the school is helpful but not how."
+ }
+];
+
+let currentQ = 0;
+let score = 0;
+let answered = false;
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  answered = false;
+
+  document.getElementById('progressText').textContent = `Question ${currentQ + 1} of ${QUESTIONS.length}`;
+  document.getElementById('progressFill').style.width = ((currentQ / QUESTIONS.length) * 100) + '%';
+  document.getElementById('scoreText').textContent = 'Score: ' + score;
+
+  document.getElementById('claimText').textContent = q.claim;
+  document.getElementById('claimSource').textContent = 'Source: ' + q.source;
+
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  q.choices.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'choice';
+    div.textContent = c;
+    div.addEventListener('click', () => selectChoice(i));
+    choicesEl.appendChild(div);
+  });
+
+  document.getElementById('feedback').classList.remove('show', 'correct', 'wrong');
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('nextBtn').textContent = currentQ < QUESTIONS.length - 1 ? 'Next Question' : 'See Final Score';
+}
+
+function selectChoice(idx) {
+  if (answered) return;
+  answered = true;
+  const q = QUESTIONS[currentQ];
+  const choiceEls = document.querySelectorAll('.choice');
+
+  choiceEls.forEach(c => c.classList.add('disabled'));
+
+  const fb = document.getElementById('feedback');
+  if (idx === q.correct) {
+    choiceEls[idx].classList.add('correct');
+    score++;
+    document.getElementById('fbTitle').textContent = '\u2713 Correct!';
+    fb.classList.add('correct');
+  } else {
+    choiceEls[idx].classList.add('wrong');
+    choiceEls[q.correct].classList.add('reveal');
+    document.getElementById('fbTitle').textContent = '\u2717 Not quite';
+    fb.classList.add('wrong');
+  }
+  document.getElementById('fbExplain').textContent = q.explain;
+  fb.classList.add('show');
+
+  document.getElementById('scoreText').textContent = 'Score: ' + score;
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= QUESTIONS.length) {
+    showFinal();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showFinal() {
+  document.getElementById('gameArea').style.display = 'none';
+  const panel = document.getElementById('completion');
+  panel.classList.add('show');
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  const el = document.getElementById('finalScore');
+  el.textContent = score + ' / ' + QUESTIONS.length;
+  el.className = 'final-score ' + (pct >= 80 ? 'great' : pct >= 60 ? 'ok' : 'low');
+
+  let msg;
+  if (pct === 100) msg = "Perfect score! You've mastered finding text evidence.";
+  else if (pct >= 80) msg = "Excellent! You've got a strong handle on finding evidence in the text.";
+  else if (pct >= 60) msg = "Solid effort. Keep practicing \u2014 look carefully at what each quote actually proves.";
+  else msg = "This is a tough skill. Review the explanations and try again \u2014 you'll get it!";
+  document.getElementById('finalMsg').textContent = msg;
+}
+
+renderQuestion();
+</script>
+</body>
+</html>

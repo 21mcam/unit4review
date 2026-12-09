@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who Wants to Ace the Test? — A Common Bond</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#1c2333;--ink:#e6edf3;--ink-dim:#8b949e;--gold:#daa520;--gold-dim:#b8860b;--gold-bg:rgba(218,165,32,0.1);--blue:#58a6ff;--green:#3fb950;--green-bg:rgba(63,185,80,0.12);--red:#f85149;--red-bg:rgba(248,81,73,0.12);--orange:#d29922;--radius:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 60px}
+
+/* Start screen */
+.start-screen{text-align:center;max-width:500px;animation:fadeIn 0.6s ease}
+.start-screen h1{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--gold);margin-bottom:8px}
+.start-screen .sub{color:var(--ink-dim);font-size:1rem;margin-bottom:32px}
+.start-btn{background:linear-gradient(135deg,var(--gold-dim),var(--gold));color:var(--bg);border:none;padding:16px 48px;border-radius:30px;font-family:'Source Sans 3',sans-serif;font-size:1.15rem;font-weight:700;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 24px rgba(218,165,32,0.3)}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(218,165,32,0.4)}
+
+/* Game screen */
+.game-screen{display:none;width:100%;max-width:700px;animation:fadeIn 0.4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* Prize ladder */
+.ladder{display:flex;flex-direction:column-reverse;gap:3px;margin-bottom:24px;padding:16px;background:var(--surface);border-radius:var(--radius);border:1px solid rgba(218,165,32,0.15)}
+.ladder-step{display:flex;justify-content:space-between;padding:6px 14px;border-radius:6px;font-size:0.82rem;font-weight:600;color:var(--ink-dim);transition:all 0.3s}
+.ladder-step.current{background:var(--gold-bg);color:var(--gold);box-shadow:0 0 12px rgba(218,165,32,0.15)}
+.ladder-step.cleared{color:var(--green);opacity:0.6}
+.ladder-step.milestone{border-left:3px solid var(--gold-dim)}
+.ladder-step .prize{color:inherit}
+.ladder-step .level{color:inherit}
+
+/* Question area */
+.question-area{background:var(--surface);border-radius:var(--radius);padding:28px 24px;margin-bottom:16px;border:1px solid rgba(255,255,255,0.06);min-height:120px}
+.q-number{font-size:0.8rem;color:var(--gold);font-weight:700;letter-spacing:0.05em;margin-bottom:8px}
+.q-text{font-size:1.15rem;font-weight:600;line-height:1.5}
+.q-context{font-style:italic;color:var(--ink-dim);font-size:0.92rem;margin-top:8px;padding:10px 14px;background:rgba(255,255,255,0.03);border-radius:8px;border-left:3px solid rgba(218,165,32,0.3)}
+
+/* Answers */
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+@media(max-width:500px){.answers{grid-template-columns:1fr}}
+.answer-btn{background:var(--surface2);border:2px solid rgba(255,255,255,0.08);padding:14px 18px;border-radius:var(--radius);font-family:'Source Sans 3',sans-serif;font-size:0.95rem;color:var(--ink);cursor:pointer;transition:all 0.2s;text-align:left;display:flex;gap:10px;align-items:flex-start}
+.answer-btn:hover:not(:disabled){border-color:var(--gold);background:var(--gold-bg)}
+.answer-btn .letter{font-weight:700;color:var(--gold);min-width:20px}
+.answer-btn:disabled{cursor:default}
+.answer-btn.correct{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.answer-btn.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.answer-btn.eliminated{opacity:0.2;pointer-events:none}
+.answer-btn.reveal-correct{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+
+/* Lifelines */
+.lifelines{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
+.lifeline{background:var(--surface2);border:2px solid rgba(255,255,255,0.08);padding:10px 18px;border-radius:24px;font-family:'Source Sans 3',sans-serif;font-size:0.85rem;font-weight:600;cursor:pointer;color:var(--ink);transition:all 0.2s;display:flex;align-items:center;gap:6px}
+.lifeline:hover:not(.used){border-color:var(--blue);color:var(--blue)}
+.lifeline.used{opacity:0.25;cursor:default;text-decoration:line-through}
+.lifeline .icon{font-size:1.1rem}
+
+/* Walk away */
+.walk-away{text-align:center;margin-top:8px}
+.walk-btn{background:none;border:1px solid rgba(255,255,255,0.1);padding:8px 24px;border-radius:20px;font-family:'Source Sans 3',sans-serif;font-size:0.82rem;color:var(--ink-dim);cursor:pointer;transition:all 0.2s}
+.walk-btn:hover{border-color:var(--orange);color:var(--orange)}
+
+/* Result screen */
+.result-screen{display:none;text-align:center;max-width:500px;animation:fadeIn 0.5s ease}
+.result-screen h2{font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:8px}
+.result-screen h2.won{color:var(--gold)}
+.result-screen h2.lost{color:var(--red)}
+.result-screen h2.walked{color:var(--green)}
+.result-prize{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;color:var(--gold);margin:20px 0}
+.result-msg{color:var(--ink-dim);font-size:1.05rem;margin-bottom:28px}
+.play-again-btn{background:linear-gradient(135deg,var(--gold-dim),var(--gold));color:var(--bg);border:none;padding:14px 40px;border-radius:30px;font-family:'Source Sans 3',sans-serif;font-size:1rem;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="start-screen" id="startScreen">
+  <h1>Who Wants to Ace the Test?</h1>
+  <p class="sub">A Common Bond Edition<br>15 questions. 3 lifelines. How far can you go?</p>
+  <button class="start-btn" onclick="startGame()">Play</button>
+</div>
+
+<div class="game-screen" id="gameScreen">
+  <div class="ladder" id="ladder"></div>
+  <div class="question-area">
+    <div class="q-number" id="qNumber"></div>
+    <div class="q-text" id="qText"></div>
+    <div class="q-context" id="qContext" style="display:none"></div>
+  </div>
+  <div class="answers" id="answers"></div>
+  <div class="lifelines" id="lifelines">
+    <button class="lifeline" id="ll5050" onclick="useFiftyFifty()"><span class="icon">✂️</span> 50:50</button>
+    <button class="lifeline" id="llHint" onclick="useHint()"><span class="icon">💡</span> Hint</button>
+    <button class="lifeline" id="llSkip" onclick="useSkip()"><span class="icon">⏭️</span> Skip</button>
+  </div>
+  <div class="walk-away">
+    <button class="walk-btn" onclick="walkAway()">Walk Away</button>
+  </div>
+</div>
+
+<div class="result-screen" id="resultScreen">
+  <h2 id="resultTitle"></h2>
+  <div class="result-prize" id="resultPrize"></div>
+  <div class="result-msg" id="resultMsg"></div>
+  <button class="play-again-btn" onclick="location.reload()">Play Again</button>
+</div>
+
+<script>
+const PRIZES = [
+  "100","200","300","500","1,000",
+  "2,000","4,000","8,000","16,000","32,000",
+  "64,000","125,000","250,000","500,000","1,000,000"
+];
+const MILESTONES = [4, 9, 14]; // indices of safe havens (Q5, Q10, Q15)
+
+// Questions ordered easy → hard
+const QUESTIONS = [
+ {
+  "q": "In which New York City borough is the International High School at Prospect Heights?",
+  "a": [
+   "The Bronx",
+   "Brooklyn",
+   "Manhattan",
+   "Queens"
+  ],
+  "correct": 1
+ },
+ {
+  "q": "Which country is Nourou originally from?",
+  "a": [
+   "Guinea",
+   "Ghana",
+   "Nepal",
+   "Haiti"
+  ],
+  "correct": 0
+ },
+ {
+  "q": "What does ELL stand for?",
+  "a": [
+   "Early learning lesson",
+   "Extra language lessons",
+   "English literature lab",
+   "English language learner"
+  ],
+  "correct": 3
+ },
+ {
+  "q": "Which team does Daniel dream of signing with?",
+  "a": [
+   "The Red Sox",
+   "The Yankees",
+   "The Mets",
+   "The Dodgers"
+  ],
+  "correct": 1
+ },
+ {
+  "q": "What does “eligible” mean?",
+  "a": [
+   "Qualified to be chosen",
+   "Recently arrived",
+   "Very intelligent",
+   "Unable to attend"
+  ],
+  "correct": 0
+ },
+ {
+  "q": "What is momo?",
+  "a": [
+   "A type of prom dress",
+   "A Tibetan dumpling",
+   "A Dominican plantain dish",
+   "A school club"
+  ],
+  "correct": 1
+ },
+ {
+  "q": "According to the pie chart, which state has the largest share of English language learners?",
+  "a": [
+   "Florida",
+   "California",
+   "New York",
+   "Texas"
+  ],
+  "correct": 1
+ },
+ {
+  "q": "In the documentary, Newcomers High School partners with which school?",
+  "a": [
+   "The International High School in Brooklyn",
+   "St. Luke’s, a private middle school in Manhattan",
+   "A college in Queens",
+   "A school in Nepal"
+  ],
+  "correct": 1
+ },
+ {
+  "q": "Joe Luft compares a student’s native language to which tool?",
+  "a": [
+   "A painter’s brush",
+   "A chef’s knife",
+   "A doctor’s stethoscope",
+   "A carpenter’s hammer"
+  ],
+  "correct": 3
+ },
+ {
+  "q": "What percent of ELLs at Internationals Network schools in NYC graduated in four years?",
+  "a": [
+   "44%",
+   "31%",
+   "74%",
+   "72.6%"
+  ],
+  "correct": 2
+ },
+ {
+  "q": "Which punctuation mark can join two complete, related sentences?",
+  "a": [
+   "A semicolon",
+   "A colon after every verb",
+   "Parentheses",
+   "A comma alone"
+  ],
+  "correct": 0
+ },
+ {
+  "q": "In “We should think about ways to capitalize on that,” what does capitalize mean?",
+  "a": [
+   "Use to your advantage",
+   "Raise money",
+   "Write in capital letters",
+   "Visit the capital"
+  ],
+  "correct": 0
+ },
+ {
+  "q": "Instead of a “melting pot,” what metaphor do students at the international schools embrace?",
+  "a": [
+   "The school as a ladder",
+   "The school as a family",
+   "The school as a garden",
+   "The school as a fortress"
+  ],
+  "correct": 1
+ },
+ {
+  "q": "What do the article and the documentary have in common?",
+  "a": [
+   "Both take place in Texas",
+   "Both use graphs",
+   "Both are told by the students’ parents",
+   "Both describe the experiences of young immigrants"
+  ],
+  "correct": 3
+ },
+ {
+  "q": "How does the graduation rate for ELLs at Internationals schools compare with the rate for all NYC students?",
+  "a": [
+   "Slightly higher (74% vs. 72.6%)",
+   "Exactly the same",
+   "Slightly lower (72.6% vs. 74%)",
+   "Much lower (31% vs. 72.6%)"
+  ],
+  "correct": 0
+ }
+];
+
+let currentQ = 0;
+let usedLifelines = {fifty:false, hint:false, skip:false};
+let answered = false;
+let hintToast = null;
+
+function startGame() {
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('gameScreen').style.display = 'block';
+  buildLadder();
+  showQuestion();
+}
+
+function buildLadder() {
+  const ladder = document.getElementById('ladder');
+  ladder.innerHTML = '';
+  for (let i = 0; i < 15; i++) {
+    const step = document.createElement('div');
+    step.className = 'ladder-step' + (MILESTONES.includes(i) ? ' milestone' : '');
+    step.id = 'step-' + i;
+    step.innerHTML = `<span class="level">Q${i+1}</span><span class="prize">$${PRIZES[i]}</span>`;
+    ladder.appendChild(step);
+  }
+  updateLadder();
+}
+
+function updateLadder() {
+  for (let i = 0; i < 15; i++) {
+    const step = document.getElementById('step-' + i);
+    step.classList.remove('current', 'cleared');
+    if (i < currentQ) step.classList.add('cleared');
+    if (i === currentQ) step.classList.add('current');
+  }
+}
+
+function showQuestion() {
+  answered = false;
+  const q = QUESTIONS[currentQ];
+  document.getElementById('qNumber').textContent = `QUESTION ${currentQ + 1} — $${PRIZES[currentQ]}`;
+  document.getElementById('qText').textContent = q.q;
+
+  if (q.context) {
+    document.getElementById('qContext').style.display = 'block';
+    document.getElementById('qContext').textContent = q.context;
+  } else {
+    document.getElementById('qContext').style.display = 'none';
+  }
+
+  const answersEl = document.getElementById('answers');
+  answersEl.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.a.forEach((a, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.id = 'ans-' + i;
+    btn.innerHTML = `<span class="letter">${letters[i]}:</span><span>${a}</span>`;
+    btn.addEventListener('click', () => selectAnswer(i));
+    answersEl.appendChild(btn);
+  });
+
+  updateLadder();
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = QUESTIONS[currentQ];
+  const btns = document.querySelectorAll('.answer-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const selected = document.getElementById('ans-' + idx);
+
+  if (idx === q.correct) {
+    selected.classList.add('correct');
+    setTimeout(() => {
+      currentQ++;
+      if (currentQ >= 15) {
+        showResult('won');
+      } else {
+        showQuestion();
+      }
+    }, 1200);
+  } else {
+    selected.classList.add('wrong');
+    document.getElementById('ans-' + q.correct).classList.add('reveal-correct');
+    setTimeout(() => showResult('lost'), 2000);
+  }
+}
+
+function getSafeHaven() {
+  let haven = -1;
+  MILESTONES.forEach(m => { if (m < currentQ) haven = m; });
+  return haven;
+}
+
+function showResult(type) {
+  document.getElementById('gameScreen').style.display = 'none';
+  const screen = document.getElementById('resultScreen');
+  screen.style.display = 'block';
+  const title = document.getElementById('resultTitle');
+  const prize = document.getElementById('resultPrize');
+  const msg = document.getElementById('resultMsg');
+
+  if (type === 'won') {
+    title.className = 'won';
+    title.textContent = 'YOU DID IT!';
+    prize.textContent = '$1,000,000';
+    msg.textContent = 'You answered all 15 questions correctly. You clearly know this unit inside and out!';
+  } else if (type === 'walked') {
+    title.className = 'walked';
+    title.textContent = 'Smart Move!';
+    prize.textContent = '$' + PRIZES[currentQ - 1];
+    msg.textContent = `You walked away with $${PRIZES[currentQ - 1]}. Sometimes knowing when to stop is the real win.`;
+  } else {
+    title.className = 'lost';
+    title.textContent = 'Game Over';
+    const haven = getSafeHaven();
+    if (haven >= 0) {
+      prize.textContent = '$' + PRIZES[haven];
+      msg.textContent = `You fell back to your safe haven of $${PRIZES[haven]}. Review the harder material and try again!`;
+    } else {
+      prize.textContent = '$0';
+      msg.textContent = 'You didn\'t reach a safe haven. Study up and give it another shot!';
+    }
+  }
+}
+
+function walkAway() {
+  if (currentQ === 0) return;
+  showResult('walked');
+}
+
+// Lifelines
+function useFiftyFifty() {
+  if (usedLifelines.fifty || answered) return;
+  usedLifelines.fifty = true;
+  document.getElementById('ll5050').classList.add('used');
+
+  const q = QUESTIONS[currentQ];
+  const wrong = [];
+  q.a.forEach((_, i) => { if (i !== q.correct) wrong.push(i); });
+  // Remove 2 wrong answers
+  const shuffled = wrong.sort(() => Math.random() - 0.5);
+  const toRemove = shuffled.slice(0, 2);
+  toRemove.forEach(i => {
+    document.getElementById('ans-' + i).classList.add('eliminated');
+  });
+}
+
+function useHint() {
+  if (usedLifelines.hint || answered) return;
+  usedLifelines.hint = true;
+  document.getElementById('llHint').classList.add('used');
+
+  const q = QUESTIONS[currentQ];
+  // Show a hint based on the correct answer
+  const hints = {
+ "0": "Paragraph 1 names the borough right after the school’s name.",
+ "1": "She is from West Africa (paragraph 5).",
+ "2": "The author says it is a better term than ESL.",
+ "3": "His idol is Derek Jeter.",
+ "4": "Students must meet certain requirements to be eligible to enroll.",
+ "5": "Lobsang and other Tibetan students enjoy it (paragraph 26).",
+ "6": "It has 29% of the pie.",
+ "7": "The partner school is a private middle school in Manhattan.",
+ "8": "You wouldn’t take it away from someone building something (paragraph 23).",
+ "9": "It is the tallest bar on the graph.",
+ "10": "A comma alone creates a comma splice.",
+ "11": "Luft wants schools to make use of what students already know.",
+ "12": "Luft says this is the idea he hears more than any other (paragraph 8).",
+ "13": "Think about the topic both texts share.",
+ "14": "Compare the blue bar and the red bar on the graph."
+};
+
+  const qContext = document.getElementById('qContext');
+  qContext.style.display = 'block';
+  qContext.textContent = '💡 Hint: ' + (hints[currentQ] || 'Think carefully about the passage!');
+}
+
+function useSkip() {
+  if (usedLifelines.skip || answered) return;
+  usedLifelines.skip = true;
+  document.getElementById('llSkip').classList.add('used');
+  currentQ++;
+  if (currentQ >= 15) showResult('won');
+  else showQuestion();
+}
+</script>
+</body>
+</html>

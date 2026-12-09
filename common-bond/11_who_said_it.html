@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who Said It? — A Common Bond</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a1614;--surface:#2a2420;--surface2:#3a322d;--paper:#f4ecd8;--paper-dark:#d4c9ad;--ink:#2a2420;--ink-light:#e8dfc9;--ink-dim:#a0947c;--accent:#c9a55a;--accent-light:#e0c47d;--success:#6ba87a;--success-bg:#3a5a42;--error:#c77474;--error-bg:#5a3232;--radius:8px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Sans 3',sans-serif;background:var(--bg);background-image:radial-gradient(ellipse at top,rgba(201,165,90,0.08),transparent 60%);color:var(--ink-light);min-height:100vh;padding:20px 14px 60px;max-width:640px;margin:0 auto}
+h1{font-family:'Playfair Display',serif;font-weight:900;font-size:1.8rem;text-align:center;margin-bottom:4px;color:var(--accent)}
+.subtitle{text-align:center;color:var(--ink-dim);font-size:0.9rem;margin-bottom:4px;letter-spacing:0.02em}
+.instructions{text-align:center;color:var(--ink-dim);font-size:0.82rem;margin-bottom:20px;font-style:italic}
+
+/* Top bar */
+.top-bar{display:flex;justify-content:space-between;align-items:center;background:var(--surface);padding:12px 18px;border-radius:var(--radius);margin-bottom:18px;border:1px solid rgba(201,165,90,0.15)}
+.case-num{font-family:'Special Elite',monospace;font-size:0.85rem;color:var(--accent)}
+.streak{font-size:0.85rem;color:var(--ink-dim)}
+.streak .fire{color:var(--accent-light);font-weight:700}
+.score{font-size:0.9rem;color:var(--accent-light);font-weight:700}
+
+/* Evidence card (the quote) */
+.evidence-card{background:var(--paper);color:var(--ink);padding:28px 28px 24px;border-radius:var(--radius);margin-bottom:18px;position:relative;box-shadow:0 6px 20px rgba(0,0,0,0.3);transform:rotate(-0.3deg);border:1px solid var(--paper-dark)}
+.evidence-card::before{content:'"';position:absolute;top:-8px;left:14px;font-family:'Playfair Display',serif;font-size:4rem;color:var(--accent);opacity:0.4;line-height:1}
+.evidence-stamp{position:absolute;top:14px;right:14px;font-family:'Special Elite',monospace;font-size:0.65rem;color:var(--error);border:2px solid var(--error);padding:2px 8px;border-radius:3px;opacity:0.6;transform:rotate(6deg);letter-spacing:0.05em}
+.evidence-label{font-family:'Special Elite',monospace;font-size:0.72rem;color:var(--accent);letter-spacing:0.1em;margin-bottom:10px;text-transform:uppercase;font-weight:700}
+.quote-text{font-family:'Playfair Display',serif;font-size:1.08rem;line-height:1.6;font-style:italic;margin-bottom:6px}
+
+/* Suspects (answer choices) */
+.suspects-label{font-family:'Special Elite',monospace;font-size:0.78rem;color:var(--accent-light);letter-spacing:0.08em;margin-bottom:10px;text-align:center}
+.suspects{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+@media(max-width:480px){.suspects{grid-template-columns:1fr}}
+.suspect{background:var(--surface);border:2px solid rgba(201,165,90,0.2);border-radius:var(--radius);padding:14px 14px;cursor:pointer;transition:all 0.2s;text-align:left;color:var(--ink-light);font-family:'Source Sans 3',sans-serif;font-size:0.88rem;line-height:1.4}
+.suspect:hover:not(.disabled){border-color:var(--accent);background:var(--surface2);transform:translateY(-1px)}
+.suspect.disabled{cursor:default}
+.suspect.correct{border-color:var(--success);background:var(--success-bg);color:var(--ink-light)}
+.suspect.wrong{border-color:var(--error);background:var(--error-bg);color:var(--ink-light)}
+.suspect.reveal{border-color:var(--success);background:var(--success-bg);color:var(--ink-light)}
+.suspect .name{font-weight:700;display:block;margin-bottom:2px;color:var(--accent-light)}
+.suspect.correct .name,.suspect.wrong .name,.suspect.reveal .name{color:inherit}
+.suspect .tag{font-size:0.76rem;color:var(--ink-dim);font-style:italic}
+
+/* Verdict */
+.verdict{padding:14px 16px;border-radius:var(--radius);margin-bottom:14px;display:none}
+.verdict.show{display:block;animation:fadeIn 0.3s ease}
+.verdict.correct{background:var(--success-bg);border-left:4px solid var(--success)}
+.verdict.wrong{background:var(--error-bg);border-left:4px solid var(--error)}
+.verdict .title{font-family:'Special Elite',monospace;font-weight:700;font-size:0.9rem;margin-bottom:6px;letter-spacing:0.04em}
+.verdict.correct .title{color:var(--success)}
+.verdict.wrong .title{color:#e8a0a0}
+.verdict .explain{font-size:0.85rem;line-height:1.5;color:var(--ink-light)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Controls */
+.controls{text-align:center}
+.btn{padding:11px 28px;border-radius:24px;font-family:'Source Sans 3',sans-serif;font-size:0.92rem;font-weight:700;cursor:pointer;border:none;background:var(--accent);color:var(--bg);transition:all 0.2s}
+.btn:hover{background:var(--accent-light)}
+.btn:disabled{opacity:0.4;cursor:default}
+
+/* Completion */
+.completion{display:none;text-align:center;padding:32px 24px;background:var(--surface);border-radius:var(--radius);border:1px solid rgba(201,165,90,0.2)}
+.completion.show{display:block;animation:popIn 0.5s ease}
+.completion h2{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--accent);margin-bottom:6px}
+.completion .case-closed{font-family:'Special Elite',monospace;color:var(--ink-dim);font-size:0.85rem;letter-spacing:0.1em;margin-bottom:16px}
+.completion .final-score{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;margin:16px 0;color:var(--accent-light)}
+.completion .final-msg{color:var(--ink-dim);font-size:0.95rem;margin-bottom:20px}
+@keyframes popIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body>
+
+<h1>🔍 Who Said It?</h1>
+<p class="subtitle">A Common Bond &amp; New Immigrants Share Their Stories · Case Files</p>
+<p class="instructions">Each case presents a piece of evidence. Identify who said it or where it came from!</p>
+
+<div id="gameArea">
+  <div class="top-bar">
+    <span class="case-num" id="caseNum">CASE #001</span>
+    <span class="streak">Streak: <span class="fire" id="streakNum">0</span> 🔥</span>
+    <span class="score" id="scoreText">0 / 12</span>
+  </div>
+
+  <div class="evidence-card">
+    <span class="evidence-stamp">EVIDENCE</span>
+    <div class="evidence-label">Exhibit A — The Quote</div>
+    <div class="quote-text" id="quoteText"></div>
+  </div>
+
+  <div class="suspects-label">◆ WHO OR WHERE IS THIS FROM? ◆</div>
+  <div class="suspects" id="suspects"></div>
+
+  <div class="verdict" id="verdict">
+    <div class="title" id="verdictTitle"></div>
+    <div class="explain" id="verdictExplain"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="nextBtn" onclick="nextCase()" disabled>Next Case →</button>
+  </div>
+</div>
+
+<div class="completion" id="completion">
+  <h2>Case Closed!</h2>
+  <div class="case-closed">— END OF INVESTIGATION —</div>
+  <div class="final-score" id="finalScore"></div>
+  <div class="final-msg" id="finalMsg"></div>
+  <button class="btn" onclick="location.reload()">New Case</button>
+</div>
+
+<script>
+// Each case has a quote + 4 possible sources. The CORRECT source must be one of them.
+const CASES = [
+ {
+  "quote": "The teachers also danced, and they showed some funny moves that I had never seen, never expected.",
+  "correct": 1,
+  "suspects": [
+   {
+    "name": "Daniel",
+    "tag": "student from the Dominican Republic"
+   },
+   {
+    "name": "Lobsang",
+    "tag": "student from Tibet"
+   },
+   {
+    "name": "Nedda de Castro",
+    "tag": "school principal"
+   },
+   {
+    "name": "Nourou",
+    "tag": "student from Guinea"
+   }
+  ],
+  "explain": "Lobsang said this about the prom. His favorite part was “the disco” (paragraph 10)."
+ },
+ {
+  "quote": "My dream since I was 11 years is to sign with the Yankees.",
+  "correct": 0,
+  "suspects": [
+   {
+    "name": "Daniel",
+    "tag": "student from the Dominican Republic"
+   },
+   {
+    "name": "Lobsang",
+    "tag": "student from Tibet"
+   },
+   {
+    "name": "Joe Luft",
+    "tag": "Internationals Network director"
+   },
+   {
+    "name": "Nourou",
+    "tag": "student from Guinea"
+   }
+  ],
+  "explain": "Daniel wants to be a professional baseball player like his idol Derek Jeter (paragraph 13)."
+ },
+ {
+  "quote": "I can’t remember a lot from there.",
+  "correct": 0,
+  "suspects": [
+   {
+    "name": "Nourou",
+    "tag": "student from Guinea"
+   },
+   {
+    "name": "Daniel",
+    "tag": "student from the Dominican Republic"
+   },
+   {
+    "name": "Nedda de Castro",
+    "tag": "school principal"
+   },
+   {
+    "name": "Lobsang",
+    "tag": "student from Tibet"
+   }
+  ],
+  "explain": "Nourou says this about Guinea. Unrest there has made her nervous about going back (paragraph 24)."
+ },
+ {
+  "quote": "Our belief is that language and content cannot be separated and therefore you have to teach them together.",
+  "correct": 1,
+  "suspects": [
+   {
+    "name": "Nedda de Castro",
+    "tag": "school principal"
+   },
+   {
+    "name": "Joe Luft",
+    "tag": "Internationals Network director"
+   },
+   {
+    "name": "Brooke Hauser",
+    "tag": "the author"
+   },
+   {
+    "name": "Lobsang",
+    "tag": "student from Tibet"
+   }
+  ],
+  "explain": "Joe Luft explains the Internationals Network’s teaching approach (paragraph 21)."
+ },
+ {
+  "quote": "Coming to a new place changes you, but it does not mean that you leave everything behind or erase your past.",
+  "correct": 2,
+  "suspects": [
+   {
+    "name": "Joe Luft",
+    "tag": "Internationals Network director"
+   },
+   {
+    "name": "Nourou",
+    "tag": "student from Guinea"
+   },
+   {
+    "name": "Nedda de Castro",
+    "tag": "school principal"
+   },
+   {
+    "name": "Brooke Hauser",
+    "tag": "the author"
+   }
+  ],
+  "explain": "Principal Nedda de Castro says this while explaining how students develop a new identity (paragraph 19)."
+ },
+ {
+  "quote": "It’s kind of like a family; a family with different races.",
+  "correct": 0,
+  "suspects": [
+   {
+    "name": "Lobsang",
+    "tag": "student from Tibet"
+   },
+   {
+    "name": "Joe Luft",
+    "tag": "Internationals Network director"
+   },
+   {
+    "name": "Daniel",
+    "tag": "student from the Dominican Republic"
+   },
+   {
+    "name": "Nedda de Castro",
+    "tag": "school principal"
+   }
+  ],
+  "explain": "Lobsang describes the friends he made from Yemen, Mexico, Pakistan, and Africa (paragraph 28)."
+ },
+ {
+  "quote": "It’s like green plantain; you mash it, and then put on some salami, egg, onions and cheese.",
+  "correct": 1,
+  "suspects": [
+   {
+    "name": "Lobsang",
+    "tag": "student from Tibet"
+   },
+   {
+    "name": "Daniel",
+    "tag": "student from the Dominican Republic"
+   },
+   {
+    "name": "Nourou",
+    "tag": "student from Guinea"
+   },
+   {
+    "name": "Brooke Hauser",
+    "tag": "the author"
+   }
+  ],
+  "explain": "Daniel describes mangú, the dish he brings to the food festival (paragraph 25)."
+ },
+ {
+  "quote": "The thing that I hear more than any other idea is the school as a family, in all its complexity.",
+  "correct": 0,
+  "suspects": [
+   {
+    "name": "Joe Luft",
+    "tag": "Internationals Network director"
+   },
+   {
+    "name": "Nedda de Castro",
+    "tag": "school principal"
+   },
+   {
+    "name": "Lobsang",
+    "tag": "student from Tibet"
+   },
+   {
+    "name": "Brooke Hauser",
+    "tag": "the author"
+   }
+  ],
+  "explain": "Joe Luft describes the metaphor students embrace instead of the “melting pot” (paragraph 8)."
+ },
+ {
+  "quote": "Even though they come from all over the world and may be very different from each other, they are all in the same boat.",
+  "correct": 2,
+  "suspects": [
+   {
+    "name": "Brooke Hauser",
+    "tag": "the author"
+   },
+   {
+    "name": "Joe Luft",
+    "tag": "Internationals Network director"
+   },
+   {
+    "name": "Nedda de Castro",
+    "tag": "school principal"
+   },
+   {
+    "name": "Daniel",
+    "tag": "student from the Dominican Republic"
+   }
+  ],
+  "explain": "Principal de Castro explains why the school feels like home (paragraph 7)."
+ },
+ {
+  "quote": "Have you ever been the new kid at school?",
+  "correct": 1,
+  "suspects": [
+   {
+    "name": "Nedda de Castro",
+    "tag": "school principal"
+   },
+   {
+    "name": "Brooke Hauser",
+    "tag": "the author"
+   },
+   {
+    "name": "Lobsang",
+    "tag": "student from Tibet"
+   },
+   {
+    "name": "Joe Luft",
+    "tag": "Internationals Network director"
+   }
+  ],
+  "explain": "The author, Brooke Hauser, opens the article with this question to connect with readers (paragraph 1)."
+ },
+ {
+  "quote": "Right now, I live in Queens, so I think of myself as an American New Yorker.",
+  "correct": 2,
+  "suspects": [
+   {
+    "name": "Daniel",
+    "tag": "student from the Dominican Republic"
+   },
+   {
+    "name": "Nourou",
+    "tag": "student from Guinea"
+   },
+   {
+    "name": "Lobsang",
+    "tag": "student from Tibet"
+   },
+   {
+    "name": "Nedda de Castro",
+    "tag": "school principal"
+   }
+  ],
+  "explain": "Lobsang says this while still embracing his Tibetan identity (paragraph 24)."
+ },
+ {
+  "quote": "Teenage immigrants know a lot about life and academics from their home country.",
+  "correct": 0,
+  "suspects": [
+   {
+    "name": "Joe Luft",
+    "tag": "Internationals Network director"
+   },
+   {
+    "name": "Brooke Hauser",
+    "tag": "the author"
+   },
+   {
+    "name": "Nedda de Castro",
+    "tag": "school principal"
+   },
+   {
+    "name": "Nourou",
+    "tag": "student from Guinea"
+   }
+  ],
+  "explain": "Joe Luft says schools should capitalize on what students already know (paragraph 21)."
+ }
+];
+
+// Shuffle cases
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const cases = shuffle(CASES);
+let currentCase = 0;
+let score = 0;
+let streak = 0;
+let answered = false;
+
+function renderCase() {
+  const c = cases[currentCase];
+  answered = false;
+
+  document.getElementById('caseNum').textContent = 'CASE #' + String(currentCase + 1).padStart(3, '0');
+  document.getElementById('scoreText').textContent = score + ' / ' + cases.length;
+  document.getElementById('streakNum').textContent = streak;
+
+  document.getElementById('quoteText').textContent = c.quoteOverride || c.quote;
+
+  const sus = document.getElementById('suspects');
+  sus.innerHTML = '';
+  c.suspects.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'suspect';
+    div.innerHTML = '<span class="name">' + s.name + '</span><span class="tag">' + s.tag + '</span>';
+    div.addEventListener('click', () => selectSuspect(i));
+    sus.appendChild(div);
+  });
+
+  document.getElementById('verdict').classList.remove('show', 'correct', 'wrong');
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('nextBtn').textContent = currentCase < cases.length - 1 ? 'Next Case →' : 'Close Investigation';
+}
+
+function selectSuspect(idx) {
+  if (answered) return;
+  answered = true;
+  const c = cases[currentCase];
+  const suspects = document.querySelectorAll('.suspect');
+  suspects.forEach(s => s.classList.add('disabled'));
+
+  const verdict = document.getElementById('verdict');
+  if (idx === c.correct) {
+    suspects[idx].classList.add('correct');
+    score++;
+    streak++;
+    document.getElementById('verdictTitle').textContent = '✓ CASE SOLVED';
+    verdict.classList.add('correct');
+  } else {
+    suspects[idx].classList.add('wrong');
+    suspects[c.correct].classList.add('reveal');
+    streak = 0;
+    document.getElementById('verdictTitle').textContent = '✗ WRONG SUSPECT';
+    verdict.classList.add('wrong');
+  }
+  document.getElementById('verdictExplain').textContent = c.explain;
+  verdict.classList.add('show');
+
+  document.getElementById('scoreText').textContent = score + ' / ' + cases.length;
+  document.getElementById('streakNum').textContent = streak;
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function nextCase() {
+  currentCase++;
+  if (currentCase >= cases.length) {
+    showFinal();
+  } else {
+    renderCase();
+  }
+}
+
+function showFinal() {
+  document.getElementById('gameArea').style.display = 'none';
+  const panel = document.getElementById('completion');
+  panel.classList.add('show');
+  document.getElementById('finalScore').textContent = score + ' / ' + cases.length;
+  const pct = Math.round((score / cases.length) * 100);
+  let msg;
+  if (pct === 100) msg = "Flawless detective work. Every case solved!";
+  else if (pct >= 80) msg = "Sharp eye! You really know this article.";
+  else if (pct >= 60) msg = "Solid work, Detective. A few cases got away \u2014 review and try again.";
+  else msg = "These quotes are tricky. Take another pass through the texts and come back \u2014 you'll crack it.";
+  document.getElementById('finalMsg').textContent = msg;
+}
+
+renderCase();
+</script>
+</body>
+</html>
