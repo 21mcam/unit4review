@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Article or Documentary? — A Common Bond</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--bg:#faf8f5;--surface:#ffffff;--ink:#1a1a2e;--ink-light:#555568;--accent:#b8860b;--accent-light:#daa520;--accent-bg:#fdf6e3;--success:#2d6a4f;--success-bg:#d8f3dc;--error:#9b2226;--error-bg:#fde8e8;--border:#e0ddd6;--radius:12px;--art:#4a6fa5;--art-bg:#e8eef6;--doc:#8a4a7a;--doc-bg:#f5e6f0;--both:#3d7a3d;--both-bg:#e8f5e0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding:20px 14px 60px;max-width:900px;margin:0 auto}
+h1{font-family:'Playfair Display',serif;font-weight:900;font-size:1.7rem;text-align:center;margin-bottom:4px}
+.subtitle{text-align:center;color:var(--ink-light);font-size:0.92rem;margin-bottom:4px}
+.instructions{text-align:center;color:var(--ink-light);font-size:0.85rem;margin-bottom:14px;font-style:italic}
+.tip{background:var(--accent-bg);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;font-size:0.88rem;margin-bottom:16px}
+.tip strong{color:var(--accent)}
+.student{display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+.student input,.student select{padding:8px 12px;border:2px solid var(--border);border-radius:8px;font-family:inherit;font-size:0.9rem;background:var(--surface)}
+.round-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:6px;flex-wrap:wrap}
+.round-tabs span{padding:6px 14px;border-radius:20px;border:2px solid var(--border);font-size:0.82rem;font-weight:700;color:var(--ink-light);background:var(--surface)}
+.round-tabs span.active{border-color:var(--accent);color:var(--accent)}
+.round-tabs span.done{background:var(--success-bg);border-color:var(--success);color:var(--success)}
+.round-title{font-family:'Playfair Display',serif;font-size:1.25rem;text-align:center;margin:10px 0 2px}
+.round-desc{text-align:center;font-size:0.88rem;color:var(--ink-light);margin-bottom:12px}
+.score-text{text-align:center;font-weight:700;color:var(--accent);margin-bottom:12px}
+
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:56px;padding:12px;border:2px dashed var(--border);border-radius:var(--radius);background:var(--surface);margin-bottom:14px}
+.pool:empty::after{content:'All cards sorted. Press Check My Sort!';color:var(--ink-light);font-size:0.88rem;font-style:italic;align-self:center}
+.card{padding:10px 14px;background:var(--surface);border:2px solid var(--border);border-radius:10px;font-size:0.9rem;cursor:pointer;user-select:none;max-width:280px;box-shadow:0 1px 4px rgba(0,0,0,0.05);transition:all 0.15s}
+.card:hover{border-color:var(--accent-light)}
+.card.selected{border-color:var(--accent);background:var(--accent-bg);transform:translateY(-2px);box-shadow:0 4px 10px rgba(184,134,11,0.2)}
+.card.correct{border-color:var(--success);background:var(--success-bg);cursor:default}
+.card.wrong{border-color:var(--error);background:var(--error-bg);cursor:default}
+.card .why{display:none;font-size:0.8rem;margin-top:6px;color:var(--ink);font-style:italic}
+.card.wrong .why,.card.correct .why{display:block}
+.card.correct .why{color:var(--success)}
+
+.bins{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:640px){.bins{grid-template-columns:1fr}}
+.bin{border-radius:var(--radius);border:2px solid var(--border);background:var(--surface);min-height:180px;display:flex;flex-direction:column;cursor:pointer;transition:all 0.15s}
+.bin.ready{box-shadow:0 0 0 3px rgba(218,165,32,0.35)}
+.bin.over{transform:scale(1.01)}
+.bin h3{font-family:'Playfair Display',serif;font-size:1rem;padding:10px 12px;border-radius:10px 10px 0 0;text-align:center}
+.bin h3 small{display:block;font-family:'Source Sans 3',sans-serif;font-size:0.75rem;font-weight:600;opacity:0.8}
+.bin .slot{display:flex;flex-direction:column;gap:6px;padding:10px;flex:1}
+.bin .slot .card{max-width:none}
+.bin.art{border-color:var(--art)} .bin.art h3{background:var(--art-bg);color:var(--art)}
+.bin.doc{border-color:var(--doc)} .bin.doc h3{background:var(--doc-bg);color:var(--doc)}
+.bin.both{border-color:var(--both)} .bin.both h3{background:var(--both-bg);color:var(--both)}
+
+.controls{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.btn{padding:10px 24px;border-radius:24px;border:2px solid var(--border);background:var(--surface);font-family:inherit;font-weight:700;font-size:0.92rem;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.btn:disabled{opacity:0.45;cursor:default}
+.feedback{text-align:center;margin-top:12px;font-weight:700;min-height:24px}
+.feedback.good{color:var(--success)} .feedback.bad{color:var(--error)}
+.completion{display:none;text-align:center;padding:28px;background:var(--success-bg);border-radius:var(--radius);margin-top:20px}
+.completion.show{display:block}
+.completion h2{font-family:'Playfair Display',serif;color:var(--success);font-size:1.5rem;margin-bottom:6px}
+.big{font-size:2.4rem;font-weight:900;color:var(--success);font-family:'Playfair Display',serif}
+.status{font-size:0.85rem;color:var(--ink-light);margin-top:8px}
+</style>
+</head>
+<body>
+
+<h1>Article or Documentary?</h1>
+<p class="subtitle">A Common Bond &amp; New Immigrants Share Their Stories</p>
+<p class="instructions">Tap a card, then tap the box where it belongs. On a computer you can also drag it.</p>
+
+<div class="tip"><strong>💡 Remember:</strong> “A Common Bond” is an <strong>article</strong> by Brooke Hauser about the International High School in Brooklyn. “New Immigrants Share Their Stories” is a <strong>documentary</strong> about the Building Bridges project between Newcomers High School in Queens and St. Luke’s in Manhattan.</div>
+
+<div class="student">
+  <input type="text" id="studentName" placeholder="Your Name (First &amp; Last)">
+  <select id="studentPeriod">
+    <option value="">Period...</option>
+    <option>Period 1</option><option>Period 2</option><option>Period 3</option><option>Period 4</option>
+    <option>Period 5</option><option>Period 6</option><option>Period 7</option><option>Period 8</option>
+  </select>
+</div>
+
+<div id="game">
+  <div class="round-tabs" id="tabs"></div>
+  <div class="round-title" id="roundTitle"></div>
+  <div class="round-desc" id="roundDesc"></div>
+  <div class="score-text" id="score">Score: 0</div>
+
+  <div class="pool" id="pool"></div>
+
+  <div class="bins">
+    <div class="bin art" data-bin="A"><h3>Article<small>“A Common Bond”</small></h3><div class="slot"></div></div>
+    <div class="bin both" data-bin="B"><h3>Both</h3><div class="slot"></div></div>
+    <div class="bin doc" data-bin="D"><h3>Documentary<small>“New Immigrants Share Their Stories”</small></h3><div class="slot"></div></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn primary" id="checkBtn" onclick="checkRound()" disabled>Check My Sort</button>
+    <button class="btn" id="nextBtn" onclick="nextRound()" style="display:none">Next Round →</button>
+  </div>
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<div class="completion" id="completion">
+  <h2>All Rounds Sorted!</h2>
+  <div class="big" id="finalScore"></div>
+  <p id="finalMsg"></p>
+  <p class="status" id="status"></p>
+  <button class="btn primary" style="margin-top:14px" onclick="location.reload()">Play Again</button>
+</div>
+
+<script>
+const GOOGLE_SCRIPT_URL = window.CB_SCRIPT_URL || "";
+const ROUNDS = [
+  { title: "Round 1: Format & Features", desc: "How is each text put together?",
+    cards: [
+      {t:"Divided into three parts with subheadings", a:"A", why:"Part 1, Part 2, and Part 3 are subheadings in the article."},
+      {t:"Includes a pie chart and a bar graph", a:"A", why:"Only the article uses graphs to show statistics."},
+      {t:"Lets you hear students’ voices and see their faces", a:"D", why:"Video shows the students speaking for themselves."},
+      {t:"Is nonfiction about real people", a:"B", why:"Both are nonfiction: one is an informational article, the other a documentary film."},
+      {t:"Uses people’s own words as evidence", a:"B", why:"The article quotes Luft, de Castro, and students; the documentary shows students telling their stories."},
+      {t:"Has paragraph numbers you can cite", a:"A", why:"The article has numbered paragraphs (1–30)."},
+    ]},
+  { title: "Round 2: Purpose", desc: "Why was each text created?",
+    cards: [
+      {t:"To describe the experiences of young immigrant students", a:"B", why:"This is the main purpose both texts share."},
+      {t:"To inform readers about how one school helps English language learners succeed", a:"A", why:"The article explains the International High School’s approach and results."},
+      {t:"To break down stereotypes by letting immigrants tell their own stories", a:"D", why:"The documentary’s social motive is to change attitudes about immigrants."},
+      {t:"To show that the school’s approach works, using graduation rates", a:"A", why:"The 74% vs. 31% statistics appear only in the article."},
+      {t:"To build empathy between students from two different schools", a:"D", why:"Building Bridges connects Newcomers and St. Luke’s students."},
+      {t:"To help audiences understand what it’s like to start over in a new country", a:"B", why:"Both texts show the challenges and hopes of new immigrants."},
+    ]},
+  { title: "Round 3: Message & Details", desc: "Which text includes each idea or detail?",
+    cards: [
+      {t:"Lobsang brings momo and says food keeps traditions alive", a:"A", why:"Lobsang, Nourou, and Daniel appear in the article."},
+      {t:"Students explain they left home because of poverty, war, or family illness", a:"D", why:"The Newcomers students share these reasons in the documentary."},
+      {t:"Students write letters before meeting in person", a:"D", why:"The letter exchange is part of the Building Bridges project."},
+      {t:"A school can feel like a family for students from many countries", a:"A", why:"Luft and Lobsang both describe the International High School as a family."},
+      {t:"Takes place in New York City", a:"B", why:"Brooklyn (article) and Queens and Manhattan (documentary) are all in NYC."},
+      {t:"Getting to know people’s stories helps us understand each other", a:"B", why:"Lobsang says stories help him understand the world; the documentary shows stories building empathy."},
+    ]},
+];
+
+let round = 0, score = 0, total = 0, selected = null, checked = false;
+const missed = [];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = ROUNDS.map((r,i)=>`<span class="${i<round?'done':i===round?'active':''}">Round ${i+1}</span>`).join('');
+}
+function startRound(){
+  checked = false; selected = null;
+  const r = ROUNDS[round];
+  renderTabs();
+  document.getElementById('roundTitle').textContent = r.title;
+  document.getElementById('roundDesc').textContent = r.desc;
+  document.getElementById('feedback').textContent = ''; document.getElementById('feedback').className='feedback';
+  document.querySelectorAll('.bin .slot').forEach(s=>s.innerHTML='');
+  const pool = document.getElementById('pool'); pool.innerHTML='';
+  shuffle(r.cards.map((c,i)=>i)).forEach(i=>{
+    const c = r.cards[i];
+    const el = document.createElement('div');
+    el.className='card'; el.draggable=true; el.dataset.idx=i;
+    el.innerHTML = `<div>${c.t}</div><div class="why">${c.why}</div>`;
+    el.addEventListener('click', e=>{ e.stopPropagation(); if(checked) return; select(el); });
+    el.addEventListener('dragstart', e=>{ if(checked){e.preventDefault();return;} select(el,true); e.dataTransfer.setData('text/plain', i); });
+    pool.appendChild(el);
+  });
+  document.getElementById('checkBtn').style.display='inline-block';
+  document.getElementById('checkBtn').disabled = true;
+  document.getElementById('nextBtn').style.display='none';
+}
+function select(el, force){
+  if (selected === el && !force) { el.classList.remove('selected'); selected=null; markBins(); return; }
+  document.querySelectorAll('.card.selected').forEach(c=>c.classList.remove('selected'));
+  selected = el; el.classList.add('selected'); markBins();
+}
+function markBins(){ document.querySelectorAll('.bin').forEach(b=>b.classList.toggle('ready', !!selected)); }
+function place(bin){
+  if (!selected || checked) return;
+  bin.querySelector('.slot').appendChild(selected);
+  selected.classList.remove('selected'); selected=null; markBins();
+  document.getElementById('checkBtn').disabled = document.getElementById('pool').children.length > 0;
+}
+document.querySelectorAll('.bin').forEach(bin=>{
+  bin.addEventListener('click', ()=>place(bin));
+  bin.addEventListener('dragover', e=>{e.preventDefault(); bin.classList.add('over');});
+  bin.addEventListener('dragleave', ()=>bin.classList.remove('over'));
+  bin.addEventListener('drop', e=>{e.preventDefault(); bin.classList.remove('over'); place(bin);});
+});
+// tapping a sorted card's empty pool area returns nothing; tap a card in a bin to move it again
+function checkRound(){
+  checked = true;
+  const r = ROUNDS[round]; let right = 0;
+  document.querySelectorAll('.bin').forEach(bin=>{
+    bin.querySelectorAll('.card').forEach(el=>{
+      const c = r.cards[el.dataset.idx];
+      if (c.a === bin.dataset.bin) { el.classList.add('correct'); right++; }
+      else { el.classList.add('wrong'); missed.push(`R${round+1}: ${c.t}`);
+        const label = c.a==='A'?'Article':c.a==='D'?'Documentary':'Both';
+        el.querySelector('.why').textContent = `Belongs in ${label}. ${c.why}`; }
+    });
+  });
+  score += right; total += r.cards.length;
+  document.getElementById('score').textContent = `Score: ${score} / ${total}`;
+  const fb = document.getElementById('feedback');
+  fb.textContent = right===r.cards.length ? 'Perfect sort!' : `${right} of ${r.cards.length} correct. Read the notes on the red cards.`;
+  fb.className = 'feedback ' + (right===r.cards.length?'good':'bad');
+  document.getElementById('checkBtn').style.display='none';
+  const nb = document.getElementById('nextBtn'); nb.style.display='inline-block';
+  nb.textContent = round < ROUNDS.length-1 ? 'Next Round →' : 'See My Results';
+}
+function nextRound(){
+  round++;
+  if (round < ROUNDS.length) { startRound(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  finish();
+}
+function finish(){
+  document.getElementById('game').style.display='none';
+  const pct = Math.round(score/total*100);
+  document.getElementById('completion').classList.add('show');
+  document.getElementById('finalScore').textContent = pct + '%';
+  document.getElementById('finalMsg').textContent = `You sorted ${score} of ${total} cards correctly.` + (pct>=90?' You know these texts well!':pct>=70?' Nice work. Review the ones you missed.':' Look back at the purpose of each text and try again.');
+  const name = document.getElementById('studentName').value.trim();
+  const period = document.getElementById('studentPeriod').value;
+  const status = document.getElementById('status');
+  if (name && period && GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE") {
+    status.textContent = 'Saving your results...';
+    fetch(GOOGLE_SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({type:'quiz', test:'Sorting Game', name, period, score, total, percent:pct, missed: missed.join('; ') || 'None'})
+    }).then(()=>status.textContent='Results saved!').catch(()=>status.textContent='Could not save results. Show this screen to your teacher.');
+  } else if (!name || !period) {
+    status.textContent = 'Add your name and period at the top next time to save your score.';
+  }
+}
+startRound();
+</script>
+</body>
+</html>
