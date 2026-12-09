@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Features & Video — A Common Bond</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --ink: #1a1a2e;
+  --ink-light: #555568;
+  --accent: #b8860b;
+  --accent-light: #daa520;
+  --accent-bg: #fdf6e3;
+  --success: #2d6a4f;
+  --success-bg: #d8f3dc;
+  --error: #9b2226;
+  --error-bg: #fde8e8;
+  --border: #e0ddd6;
+  --radius: 12px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Source Sans 3', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.7;
+  padding: 24px 16px 80px;
+  max-width: 780px;
+  margin: 0 auto;
+}
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: 2rem;
+  text-align: center;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+.subtitle {
+  text-align: center;
+  color: var(--ink-light);
+  font-size: 1.05rem;
+  margin-bottom: 32px;
+}
+.concept-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 36px;
+}
+.concept-nav button {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  padding: 10px 18px;
+  border-radius: 24px;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--ink);
+}
+.concept-nav button:hover { border-color: var(--accent); color: var(--accent); }
+.concept-nav button.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.concept-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 32px 28px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+.concept-card.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.concept-card h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+.concept-card .tag {
+  display: inline-block;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 20px;
+  margin-bottom: 18px;
+  letter-spacing: 0.03em;
+}
+.concept-card p { margin-bottom: 14px; color: var(--ink); }
+.rule-box {
+  background: var(--accent-bg);
+  border-left: 4px solid var(--accent);
+  padding: 16px 20px;
+  border-radius: 0 8px 8px 0;
+  margin: 16px 0;
+}
+.rule-box strong { color: var(--accent); }
+.example-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 14px 0;
+}
+@media (max-width: 560px) { .example-row { grid-template-columns: 1fr; } }
+.ex-wrong, .ex-right {
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+.ex-wrong {
+  background: var(--error-bg);
+  border: 1px solid #f5c6c6;
+}
+.ex-wrong::before { content: "✗ "; color: var(--error); font-weight: 700; }
+.ex-right {
+  background: var(--success-bg);
+  border: 1px solid #b7e4c7;
+}
+.ex-right::before { content: "✓ "; color: var(--success); font-weight: 700; }
+.try-it {
+  background: #f0eee9;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 20px;
+}
+.try-it h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+.try-it .prompt {
+  font-style: italic;
+  margin-bottom: 12px;
+  color: var(--ink-light);
+}
+.try-it .options { display: flex; flex-direction: column; gap: 6px; }
+.try-it .options button {
+  text-align: left;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.try-it .options button:hover { border-color: var(--accent-light); }
+.try-it .options button.selected-correct {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+.try-it .options button.selected-wrong {
+  border-color: var(--error);
+  background: var(--error-bg);
+}
+.try-it .options button.reveal-correct {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+.try-it .feedback {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  display: none;
+}
+.try-it .feedback.show { display: block; }
+.try-it .feedback.correct { background: var(--success-bg); color: var(--success); }
+.try-it .feedback.wrong { background: var(--error-bg); color: var(--error); }
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 4px;
+  background: var(--accent);
+  transition: width 0.4s;
+  z-index: 100;
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+
+<h1>Text Features &amp; Video</h1>
+<p class="subtitle">A Common Bond &amp; New Immigrants Share Their Stories — Subheadings, Graphs, and the Documentary</p>
+
+<div class="concept-nav" id="nav">
+  <button class="active" onclick="showConcept(0)">Subheadings</button>
+  <button onclick="showConcept(1)">Graphs</button>
+  <button onclick="showConcept(2)">The Documentary</button>
+  <button onclick="showConcept(3)">Comparing Purposes</button>
+</div>
+
+<div class="concept-card active" id="card0">
+  <h2>How Subheadings Work</h2>
+  <span class="tag">ORGANIZING THE ARTICLE</span>
+  <p>A <strong>subheading</strong> is a title for one section of a text. It tells you what the section is about <em>and</em> helps develop the author’s message. “A Common Bond” has three:</p>
+
+  <div class="rule-box">
+    <strong>Part 1: A Second Home</strong> → The school is a welcoming place where students build close, family-like relationships.<br><br>
+    <strong>Part 2: A New Identity</strong> → Students learn American culture while keeping traditions from home (the prom, the sari, music from around the world).<br><br>
+    <strong>Part 3: A Global Perspective</strong> → Students learn with and from classmates of many countries and languages, which helps them succeed and understand the world.
+  </div>
+
+  <p>When a test asks how a subheading <strong>“contributes to the author’s message,”</strong> ask: <em>What does this title make me think about the school or the students?</em> Then check which answer matches the details in that section.</p>
+
+  <div class="try-it">
+    <h3>Try It!</h3>
+    <p class="prompt">Under which subheading would you find Joe Luft’s comparison of a native language to a carpenter’s hammer?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, false)">Part 1: A Second Home</button>
+      <button onclick="checkAnswer(this, false)">Part 2: A New Identity</button>
+      <button onclick="checkAnswer(this, true)">Part 3: A Global Perspective</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+
+  <div class="try-it" style="margin-top:14px">
+    <h3>Try It!</h3>
+    <p class="prompt">Which detail best fits the subheading “Part 2: A New Identity”?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, false)">Students must take a bus or subway to school.</button>
+      <button onclick="checkAnswer(this, true)">Students planned an American-style prom but added music from around the world.</button>
+      <button onclick="checkAnswer(this, false)">The Internationals Network oversees 27 schools.</button>
+      <button onclick="checkAnswer(this, false)">Students work in small groups with partners who can translate.</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+
+  <div class="try-it" style="margin-top:14px">
+    <h3>Try It!</h3>
+    <p class="prompt">Why might the author have chosen the word “home” for the first subheading?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, true)">To suggest that students feel safe, welcome, and cared for at school</button>
+      <button onclick="checkAnswer(this, false)">To show that students live at the school</button>
+      <button onclick="checkAnswer(this, false)">To explain that students miss their home countries</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+</div>
+
+<div class="concept-card" id="card1">
+  <h2>Reading the Graphs</h2>
+  <span class="tag">PIE CHART &amp; BAR GRAPH</span>
+  <p>Graphs show information <strong>visually</strong> so readers can compare numbers at a glance. Always read the <strong>title</strong>, the <strong>labels</strong>, and the <strong>caption</strong>.</p>
+
+  <div class="rule-box">
+    <strong>Pie chart: Percentage of English Language Learners in Public Schools Across the United States</strong><br>
+    California 29% · Texas 18% · Florida 5% · New York 4% · All others 44%<br>
+    <em>Caption:</em> In 2014–15 there were nearly 5 million ELLs, about 1 in 10 students. Not all ELLs are immigrants, and not all immigrants are ELLs.
+  </div>
+
+  <div class="rule-box">
+    <strong>Bar graph: Four-Year Graduation Rates in New York City (2016)</strong>
+    <div style="display:flex;gap:18px;align-items:flex-end;height:170px;margin:14px 0 6px;padding-left:6px;border-bottom:2px solid #999">
+      <div style="text-align:center;flex:1"><div style="font-weight:700">31%</div><div style="height:46px;background:#3d7a6a;border-radius:4px 4px 0 0"></div></div>
+      <div style="text-align:center;flex:1"><div style="font-weight:700">74%</div><div style="height:111px;background:#4a6fa5;border-radius:4px 4px 0 0"></div></div>
+      <div style="text-align:center;flex:1"><div style="font-weight:700">72.6%</div><div style="height:109px;background:#a33a3a;border-radius:4px 4px 0 0"></div></div>
+    </div>
+    <div style="display:flex;gap:18px;font-size:0.82rem;text-align:center">
+      <div style="flex:1">ELL students in NYC schools</div>
+      <div style="flex:1">ELL students at Internationals Network schools</div>
+      <div style="flex:1">All students in NYC schools</div>
+    </div>
+  </div>
+
+  <p><strong>How do the graphs support the main ideas?</strong> The pie chart shows that ELLs are a <em>large</em> group of students across the country. The bar graph gives <em>proof</em> that the international schools’ approach works.</p>
+
+  <div class="try-it">
+    <h3>Try It!</h3>
+    <p class="prompt">Which idea from the article does the bar graph support most directly?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, false)">Students worry about what to wear on the first day.</button>
+      <button onclick="checkAnswer(this, true)">Letting students use their native languages helps them succeed.</button>
+      <button onclick="checkAnswer(this, false)">Most ELLs live in California.</button>
+      <button onclick="checkAnswer(this, false)">The school hosts food festivals.</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+
+  <div class="try-it" style="margin-top:14px">
+    <h3>Try It!</h3>
+    <p class="prompt">What percent of U.S. English language learners live in the four states named on the pie chart?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, false)">44%</button>
+      <button onclick="checkAnswer(this, true)">56%</button>
+      <button onclick="checkAnswer(this, false)">29%</button>
+      <button onclick="checkAnswer(this, false)">100%</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+
+  <div class="try-it" style="margin-top:14px">
+    <h3>Try It!</h3>
+    <p class="prompt">Why did the graph maker include the bar for “All students in NYC schools”?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, true)">So readers can see that ELLs at Internationals schools do as well as, or better than, students overall</button>
+      <button onclick="checkAnswer(this, false)">To show that all NYC students are English language learners</button>
+      <button onclick="checkAnswer(this, false)">To prove that the pie chart is wrong</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+</div>
+
+<div class="concept-card" id="card2">
+  <h2>Evaluating a Documentary</h2>
+  <span class="tag">NEW IMMIGRANTS SHARE THEIR STORIES</span>
+  <p>A <strong>documentary</strong> is a nonfiction film about real people and events. In <em>New Immigrants Share Their Stories</em>, students from <strong>Newcomers High School</strong> in Queens and <strong>St. Luke’s</strong>, a private middle school in Manhattan, take part in a project called <strong>Building Bridges</strong>.</p>
+
+  <div class="rule-box">
+    <strong>What happens:</strong> The students write letters, then meet in person. Newcomers students share why they left home (poverty, war, family illness) and what it’s like to learn a new language. St. Luke’s students interview them and write research papers.<br><br>
+    <strong>Why it matters:</strong> The project breaks down stereotypes and builds empathy.
+  </div>
+
+  <p><strong>What video can do that print can’t:</strong> let you <em>hear</em> students’ voices and <em>see</em> their faces and feelings as they tell their own stories.</p>
+  <p><strong>Social motive:</strong> Many documentaries try to change how people think about an issue. Ask: <em>What does the filmmaker want viewers to believe or feel after watching?</em></p>
+
+  <div class="try-it">
+    <h3>Try It!</h3>
+    <p class="prompt">What is the main message of the documentary?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, false)">Immigrant students should only attend schools with other immigrants.</button>
+      <button onclick="checkAnswer(this, true)">Getting to know immigrants’ real stories helps people understand them and see past stereotypes.</button>
+      <button onclick="checkAnswer(this, false)">Writing letters is the best way to learn English.</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+
+  <div class="try-it" style="margin-top:14px">
+    <h3>Try It!</h3>
+    <p class="prompt">Which is the best example of a social motive for this documentary?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, false)">To advertise St. Luke’s to new families</button>
+      <button onclick="checkAnswer(this, false)">To teach viewers how to make a video diary</button>
+      <button onclick="checkAnswer(this, true)">To encourage viewers to see immigrants with more understanding</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+</div>
+
+<div class="concept-card" id="card3">
+  <h2>Comparing the Article and the Documentary</h2>
+  <span class="tag">PURPOSE &amp; EVIDENCE</span>
+  <p>Both texts are about <strong>young immigrants in New York City</strong>, but they use different tools.</p>
+
+  <div class="example-row">
+    <div class="ex-right"><strong>Article:</strong> author’s research, quotes from a principal, a network director, and students, plus two graphs. Purpose: to <em>inform</em> readers about how the school helps students succeed.</div>
+    <div class="ex-right"><strong>Documentary:</strong> students telling their own stories on camera. Purpose: to <em>raise awareness</em> and change attitudes by building empathy.</div>
+  </div>
+
+  <div class="rule-box">
+    <strong>Both:</strong> describe the experiences of immigrant students, and both use people’s own words (direct quotations) as evidence.<br><br>
+    <strong>Only the article:</strong> graphs and statistics.<br><br>
+    <strong>Only the documentary:</strong> voices, faces, and emotions you can see and hear.
+  </div>
+
+  <div class="try-it">
+    <h3>Try It!</h3>
+    <p class="prompt">What type of evidence do BOTH texts use?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, false)">Bar graphs</button>
+      <button onclick="checkAnswer(this, true)">People’s own words</button>
+      <button onclick="checkAnswer(this, false)">Maps of each country</button>
+      <button onclick="checkAnswer(this, false)">Test scores</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+
+  <div class="try-it" style="margin-top:14px">
+    <h3>Try It!</h3>
+    <p class="prompt">Which statement best describes how the two purposes differ?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, true)">The article mainly informs with facts and quotes; the documentary mainly tries to build empathy through students’ stories.</button>
+      <button onclick="checkAnswer(this, false)">The article tries to entertain; the documentary tries to sell something.</button>
+      <button onclick="checkAnswer(this, false)">The article is about Texas; the documentary is about New York.</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+</div>
+
+<script>
+function showConcept(idx) {
+  document.querySelectorAll('.concept-card').forEach((c,i) => {
+    c.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.concept-nav button').forEach((b,i) => {
+    b.classList.toggle('active', i === idx);
+  });
+  document.getElementById('progressBar').style.width = ((idx+1)/4*100)+'%';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function checkAnswer(btn, isCorrect) {
+  const tryIt = btn.closest('.try-it');
+  const buttons = tryIt.querySelectorAll('.options button');
+  const fb = tryIt.querySelector('.feedback');
+  const msg = fb.querySelector('.msg');
+
+  // Prevent re-answering
+  if (tryIt.dataset.answered) return;
+  tryIt.dataset.answered = 'true';
+
+  buttons.forEach(b => {
+    b.style.pointerEvents = 'none';
+    b.style.opacity = '0.7';
+  });
+
+  if (isCorrect) {
+    btn.classList.add('selected-correct');
+    btn.style.opacity = '1';
+    fb.className = 'feedback show correct';
+    msg.textContent = '✓ Correct! Nice work.';
+  } else {
+    btn.classList.add('selected-wrong');
+    btn.style.opacity = '1';
+    // Highlight the correct one
+    buttons.forEach(b => {
+      if (b.getAttribute('onclick').includes('true')) {
+        b.classList.add('reveal-correct');
+        b.style.opacity = '1';
+      }
+    });
+    fb.className = 'feedback show wrong';
+    msg.textContent = '✗ Not quite — check the highlighted answer above.';
+  }
+}
+</script>
+</body>
+</html>
