@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Review — A Common Bond</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --ink: #1a1a2e;
+  --ink-light: #555568;
+  --accent: #b8860b;
+  --accent-light: #daa520;
+  --accent-bg: #fdf6e3;
+  --success: #2d6a4f;
+  --success-bg: #d8f3dc;
+  --error: #9b2226;
+  --error-bg: #fde8e8;
+  --border: #e0ddd6;
+  --radius: 12px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Source Sans 3', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.7;
+  padding: 24px 16px 80px;
+  max-width: 780px;
+  margin: 0 auto;
+}
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: 2rem;
+  text-align: center;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+.subtitle {
+  text-align: center;
+  color: var(--ink-light);
+  font-size: 1.05rem;
+  margin-bottom: 32px;
+}
+.concept-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 36px;
+}
+.concept-nav button {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  padding: 10px 18px;
+  border-radius: 24px;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--ink);
+}
+.concept-nav button:hover { border-color: var(--accent); color: var(--accent); }
+.concept-nav button.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.concept-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 32px 28px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+.concept-card.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.concept-card h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+.concept-card .tag {
+  display: inline-block;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 20px;
+  margin-bottom: 18px;
+  letter-spacing: 0.03em;
+}
+.concept-card p { margin-bottom: 14px; color: var(--ink); }
+.rule-box {
+  background: var(--accent-bg);
+  border-left: 4px solid var(--accent);
+  padding: 16px 20px;
+  border-radius: 0 8px 8px 0;
+  margin: 16px 0;
+}
+.rule-box strong { color: var(--accent); }
+.example-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 14px 0;
+}
+@media (max-width: 560px) { .example-row { grid-template-columns: 1fr; } }
+.ex-wrong, .ex-right {
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+.ex-wrong {
+  background: var(--error-bg);
+  border: 1px solid #f5c6c6;
+}
+.ex-wrong::before { content: "✗ "; color: var(--error); font-weight: 700; }
+.ex-right {
+  background: var(--success-bg);
+  border: 1px solid #b7e4c7;
+}
+.ex-right::before { content: "✓ "; color: var(--success); font-weight: 700; }
+.try-it {
+  background: #f0eee9;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 20px;
+}
+.try-it h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+.try-it .prompt {
+  font-style: italic;
+  margin-bottom: 12px;
+  color: var(--ink-light);
+}
+.try-it .options { display: flex; flex-direction: column; gap: 6px; }
+.try-it .options button {
+  text-align: left;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.try-it .options button:hover { border-color: var(--accent-light); }
+.try-it .options button.selected-correct {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+.try-it .options button.selected-wrong {
+  border-color: var(--error);
+  background: var(--error-bg);
+}
+.try-it .options button.reveal-correct {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+.try-it .feedback {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  display: none;
+}
+.try-it .feedback.show { display: block; }
+.try-it .feedback.correct { background: var(--success-bg); color: var(--success); }
+.try-it .feedback.wrong { background: var(--error-bg); color: var(--error); }
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 4px;
+  background: var(--accent);
+  transition: width 0.4s;
+  z-index: 100;
+}
+</style>
+<style>/* sharing copy: no student tracking */ .student-info,.student,.status-msg,.status{display:none!important}</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+
+<h1>Grammar Review</h1>
+<p class="subtitle">A Common Bond &amp; New Immigrants Share Their Stories — Punctuation on the Test</p>
+
+<div class="concept-nav" id="nav">
+  <button class="active" onclick="showConcept(0)">Semicolons</button>
+  <button onclick="showConcept(1)">Colons</button>
+  <button onclick="showConcept(2)">Parentheses</button>
+  <button onclick="showConcept(3)">Which Mark?</button>
+</div>
+
+<div class="concept-card active" id="card0">
+  <h2>Semicolons</h2>
+  <span class="tag">JOINING TWO COMPLETE SENTENCES</span>
+  <p>A <strong>semicolon (;)</strong> joins two <strong>complete sentences</strong> that are closely related. Each side has to be able to stand alone as its own sentence.</p>
+
+  <div class="rule-box">
+    <strong>The Formula:</strong><br>
+    Complete sentence <strong>;</strong> complete sentence<br><br>
+    <strong>From the article:</strong> “I made a lot of friends from different countries: Yemen, Mexico, Pakistan<strong>;</strong> I have African friends.”
+  </div>
+
+  <p>Semicolons fix two common mistakes: a <strong>run-on</strong> (two sentences with no punctuation) and a <strong>comma splice</strong> (two sentences joined by only a comma).</p>
+
+  <div class="example-row">
+    <div class="ex-wrong">Nourou wants to be a doctor Daniel wants to play baseball. <em>(run-on)</em></div>
+    <div class="ex-right">Nourou wants to be a doctor<strong>;</strong> Daniel wants to play baseball.</div>
+  </div>
+  <div class="example-row">
+    <div class="ex-wrong">Nourou is from Guinea<strong>,</strong> she wants to be a doctor. <em>(comma splice)</em></div>
+    <div class="ex-right">Nourou is from Guinea<strong>;</strong> she wants to be a doctor.</div>
+  </div>
+  <div class="example-row">
+    <div class="ex-wrong">Lobsang graduated<strong>;</strong> and plans to study theater. <em>(the second part isn’t a sentence)</em></div>
+    <div class="ex-right">Lobsang graduated<strong>;</strong> he plans to study theater.</div>
+  </div>
+
+  <div class="try-it">
+    <h3>Try It!</h3>
+    <p class="prompt">Which is the best way to fix this sentence? “Daniel brings mangú to the festival Lobsang brings momo.”</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, false)">Daniel brings mangú to the festival, Lobsang brings momo.</button>
+      <button onclick="checkAnswer(this, true)">Daniel brings mangú to the festival; Lobsang brings momo.</button>
+      <button onclick="checkAnswer(this, false)">Daniel brings: mangú to the festival Lobsang brings momo.</button>
+      <button onclick="checkAnswer(this, false)">Daniel brings mangú (to the festival Lobsang) brings momo.</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+
+  <div class="try-it" style="margin-top:14px">
+    <h3>Try It!</h3>
+    <p class="prompt">Which sentence uses a semicolon correctly?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, false)">The students come from; more than 40 countries.</button>
+      <button onclick="checkAnswer(this, false)">Because the school feels like home; students are happy there.</button>
+      <button onclick="checkAnswer(this, true)">The students speak many languages; they are all learning English together.</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+</div>
+
+<div class="concept-card" id="card1">
+  <h2>Colons</h2>
+  <span class="tag">INTRODUCING A LIST OR EXPLANATION</span>
+  <p>A <strong>colon (:)</strong> comes after a <strong>complete sentence</strong> to introduce a <strong>list</strong>, an <strong>example</strong>, or an <strong>explanation</strong>. Think of it as saying “here it is.”</p>
+
+  <div class="rule-box">
+    <strong>The Formula:</strong><br>
+    Complete sentence <strong>:</strong> list, example, or explanation<br><br>
+    <strong>From the article:</strong> “All of the students share one very important thing in common<strong>:</strong> They are all learning English together.”
+  </div>
+
+  <p>The most common mistake is putting a colon in the <strong>middle</strong> of a sentence, right after a verb or preposition. The words before the colon must be a complete thought.</p>
+
+  <div class="example-row">
+    <div class="ex-wrong">Lobsang’s clubs were<strong>:</strong> chess, photography, and dance.</div>
+    <div class="ex-right">Lobsang joined many clubs<strong>:</strong> chess, photography, and dance.</div>
+  </div>
+  <div class="example-row">
+    <div class="ex-wrong">The students come<strong>:</strong> from more than 40 countries.</div>
+    <div class="ex-right">The students speak many languages<strong>:</strong> Spanish, Creole, Arabic, Fulani, and Tibetan.</div>
+  </div>
+
+  <div class="try-it">
+    <h3>Try It!</h3>
+    <p class="prompt">Where does the colon belong? “The pie chart shows four states California, Texas, Florida, and New York.”</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, false)">After “chart”</button>
+      <button onclick="checkAnswer(this, false)">After “shows”</button>
+      <button onclick="checkAnswer(this, true)">After “states”</button>
+      <button onclick="checkAnswer(this, false)">After “California”</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+
+  <div class="try-it" style="margin-top:14px">
+    <h3>Try It!</h3>
+    <p class="prompt">Which sentence uses a colon correctly?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, true)">Joe Luft has one main belief: language and content should be taught together.</button>
+      <button onclick="checkAnswer(this, false)">Joe Luft: believes language and content should be taught together.</button>
+      <button onclick="checkAnswer(this, false)">Joe Luft believes that: language and content should be taught together.</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+</div>
+
+<div class="concept-card" id="card2">
+  <h2>Parentheses</h2>
+  <span class="tag">SETTING OFF EXTRA INFORMATION</span>
+  <p><strong>Parentheses ( )</strong> hold <strong>extra information</strong> that isn’t necessary to the sentence. If you remove what’s inside, the sentence should still make complete sense.</p>
+
+  <div class="rule-box">
+    <strong>The Test:</strong> Cover up the words in parentheses. Does the sentence still work?<br><br>
+    <strong>From the article:</strong> “International High School students graduate at a higher percentage than ELL students at other schools in the area <strong>(74% compared to approximately 31%)</strong>.”
+  </div>
+
+  <p>Always put parentheses around the <strong>whole</strong> extra phrase, not just part of it.</p>
+
+  <div class="example-row">
+    <div class="ex-wrong">Newcomers students tell their stories (some of them very hard to share to) their partners.</div>
+    <div class="ex-right">Newcomers students tell their stories <strong>(some of them very hard to share)</strong> to their partners.</div>
+  </div>
+  <div class="example-row">
+    <div class="ex-wrong">Daniel (moved to New York) when he was ten loves baseball.</div>
+    <div class="ex-right">Daniel <strong>(who moved to New York when he was ten)</strong> loves baseball.</div>
+  </div>
+
+  <div class="try-it">
+    <h3>Try It!</h3>
+    <p class="prompt">Which revision uses parentheses correctly? “The Internationals Network which oversees 27 schools started the school.”</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, false)">The Internationals Network which (oversees 27 schools started) the school.</button>
+      <button onclick="checkAnswer(this, true)">The Internationals Network (which oversees 27 schools) started the school.</button>
+      <button onclick="checkAnswer(this, false)">(The Internationals Network) which oversees 27 schools started the school.</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+
+  <div class="try-it" style="margin-top:14px">
+    <h3>Try It!</h3>
+    <p class="prompt">Cover the words in parentheses. Which sentence still makes complete sense?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, false)">Lobsang (from Tibet who) loves Forrest Gump.</button>
+      <button onclick="checkAnswer(this, false)">Lobsang loves (Forrest Gump).</button>
+      <button onclick="checkAnswer(this, true)">Lobsang (who is from Tibet) loves Forrest Gump.</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+</div>
+
+<div class="concept-card" id="card3">
+  <h2>Which Mark Do I Use?</h2>
+  <span class="tag">MIXED PRACTICE</span>
+  <p>On the test, you’ll often see four versions of the same sentence, each with a different punctuation mark. Ask yourself these questions:</p>
+
+  <div class="rule-box">
+    <strong>Two complete sentences that are related?</strong> → semicolon <strong>;</strong><br><br>
+    <strong>A complete sentence followed by a list or explanation?</strong> → colon <strong>:</strong><br><br>
+    <strong>Extra information the sentence doesn’t need?</strong> → parentheses <strong>( )</strong><br><br>
+    <strong>Only a comma between two complete sentences?</strong> → that’s a comma splice. Fix it!
+  </div>
+
+  <div class="try-it">
+    <h3>Try It!</h3>
+    <p class="prompt">“The pie chart shows where ELLs live the bar graph shows graduation rates.” What is the best fix?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, true)">Add a semicolon after “live”</button>
+      <button onclick="checkAnswer(this, false)">Add a comma after “live”</button>
+      <button onclick="checkAnswer(this, false)">Add a colon after “shows”</button>
+      <button onclick="checkAnswer(this, false)">Put “the bar graph shows” in parentheses</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+
+  <div class="try-it" style="margin-top:14px">
+    <h3>Try It!</h3>
+    <p class="prompt">“Students connect to home in many ways food, holidays, and music.” What is the best fix?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, false)">Add a semicolon after “ways”</button>
+      <button onclick="checkAnswer(this, true)">Add a colon after “ways”</button>
+      <button onclick="checkAnswer(this, false)">Put “food, holidays” in parentheses</button>
+      <button onclick="checkAnswer(this, false)">Add a colon after “connect”</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+
+  <div class="try-it" style="margin-top:14px">
+    <h3>Try It!</h3>
+    <p class="prompt">“Nedda de Castro the school’s principal values relationships.” What is the best fix?</p>
+    <div class="options">
+      <button onclick="checkAnswer(this, false)">Add a semicolon after “Castro”</button>
+      <button onclick="checkAnswer(this, false)">Add a colon after “principal”</button>
+      <button onclick="checkAnswer(this, true)">Put “the school’s principal” in parentheses</button>
+    </div>
+    <div class="feedback"><span class="msg"></span></div>
+  </div>
+</div>
+
+<script>
+function showConcept(idx) {
+  document.querySelectorAll('.concept-card').forEach((c,i) => {
+    c.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.concept-nav button').forEach((b,i) => {
+    b.classList.toggle('active', i === idx);
+  });
+  document.getElementById('progressBar').style.width = ((idx+1)/4*100)+'%';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function checkAnswer(btn, isCorrect) {
+  const tryIt = btn.closest('.try-it');
+  const buttons = tryIt.querySelectorAll('.options button');
+  const fb = tryIt.querySelector('.feedback');
+  const msg = fb.querySelector('.msg');
+
+  // Prevent re-answering
+  if (tryIt.dataset.answered) return;
+  tryIt.dataset.answered = 'true';
+
+  buttons.forEach(b => {
+    b.style.pointerEvents = 'none';
+    b.style.opacity = '0.7';
+  });
+
+  if (isCorrect) {
+    btn.classList.add('selected-correct');
+    btn.style.opacity = '1';
+    fb.className = 'feedback show correct';
+    msg.textContent = '✓ Correct! Nice work.';
+  } else {
+    btn.classList.add('selected-wrong');
+    btn.style.opacity = '1';
+    // Highlight the correct one
+    buttons.forEach(b => {
+      if (b.getAttribute('onclick').includes('true')) {
+        b.classList.add('reveal-correct');
+        b.style.opacity = '1';
+      }
+    });
+    fb.className = 'feedback show wrong';
+    msg.textContent = '✗ Not quite — check the highlighted answer above.';
+  }
+}
+</script>
+</body>
+</html>
