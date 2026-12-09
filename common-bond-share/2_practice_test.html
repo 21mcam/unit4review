@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practice Test — A Common Bond</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --ink: #1a1a2e;
+  --ink-light: #555568;
+  --accent: #b8860b;
+  --accent-light: #daa520;
+  --accent-bg: #fdf6e3;
+  --success: #2d6a4f;
+  --success-bg: #d8f3dc;
+  --error: #9b2226;
+  --error-bg: #fde8e8;
+  --border: #e0ddd6;
+  --radius: 12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:0 0 80px}
+.header{background:var(--ink);color:white;padding:28px 20px;text-align:center;position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(0,0,0,0.2)}
+.header h1{font-family:'Playfair Display',serif;font-size:1.6rem;margin-bottom:4px}
+.header .meta{font-size:0.9rem;opacity:0.8}
+.progress-track{height:4px;background:rgba(255,255,255,0.15);margin-top:12px;border-radius:2px}
+.progress-fill{height:100%;background:var(--accent-light);border-radius:2px;transition:width 0.4s;width:0%}
+.container{max-width:760px;margin:0 auto;padding:24px 16px}
+
+/* Student info form */
+.student-info{background:var(--surface);border-radius:var(--radius);padding:28px;margin-bottom:28px;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+.student-info h2{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:16px}
+.form-row{display:flex;gap:12px;flex-wrap:wrap}
+.form-row label{flex:1;min-width:200px}
+.form-row label span{display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;color:var(--ink-light)}
+.form-row input,.form-row select{width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-family:'Source Sans 3',sans-serif;font-size:1rem;background:var(--bg)}
+.form-row input:focus,.form-row select:focus{outline:none;border-color:var(--accent)}
+
+/* Section headers */
+.section-divider{background:var(--ink);color:white;padding:16px 24px;border-radius:var(--radius);margin:32px 0 20px;font-family:'Playfair Display',serif;font-size:1.2rem}
+
+/* Questions */
+.q-card{background:var(--surface);border-radius:var(--radius);padding:24px;margin-bottom:16px;box-shadow:0 1px 8px rgba(0,0,0,0.05);border-left:4px solid var(--border);transition:border-color 0.3s}
+.q-card.answered{border-left-color:var(--accent)}
+.q-card .q-num{font-weight:700;color:var(--accent);font-size:0.85rem;margin-bottom:6px;letter-spacing:0.03em}
+.q-card .q-text{font-size:1.05rem;margin-bottom:4px;font-weight:600}
+.q-card .q-excerpt{font-style:italic;color:var(--ink-light);font-size:0.95rem;margin-bottom:12px;padding:10px 14px;background:var(--bg);border-radius:6px;border-left:3px solid var(--border)}
+.q-card .q-excerpt u{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px;font-style:normal;font-weight:600;color:var(--ink)}
+.q-card .q-sub{font-weight:700;color:var(--ink);margin:14px 0 6px;font-size:0.95rem}
+.options{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.options label{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border:2px solid var(--border);border-radius:8px;cursor:pointer;transition:all 0.15s;font-size:0.95rem}
+.options label:hover{border-color:var(--accent-light);background:var(--accent-bg)}
+.options input[type="radio"],.options input[type="checkbox"]{margin-top:4px;accent-color:var(--accent);flex-shrink:0}
+.options label.selected{border-color:var(--accent);background:var(--accent-bg)}
+
+/* Multi-select note */
+.multi-note{font-size:0.82rem;color:var(--ink-light);font-style:italic;margin-top:4px}
+
+/* Written response */
+.written-area{width:100%;min-height:120px;padding:12px 14px;border:2px solid var(--border);border-radius:8px;font-family:'Source Sans 3',sans-serif;font-size:1rem;line-height:1.6;resize:vertical;background:var(--bg)}
+.written-area:focus{outline:none;border-color:var(--accent)}
+
+/* Submit */
+.submit-section{text-align:center;margin-top:36px}
+.submit-btn{background:var(--accent);color:white;border:none;padding:16px 48px;border-radius:30px;font-family:'Source Sans 3',sans-serif;font-size:1.1rem;font-weight:700;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 16px rgba(184,134,11,0.3)}
+.submit-btn:hover{background:var(--accent-light);transform:translateY(-1px)}
+.submit-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+/* Results overlay */
+.results-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(26,26,46,0.85);z-index:100;justify-content:center;align-items:center;padding:20px}
+.results-overlay.show{display:flex}
+.results-card{background:var(--surface);border-radius:16px;padding:40px 32px;max-width:560px;width:100%;text-align:center;animation:popIn 0.4s ease;max-height:90vh;overflow-y:auto}
+@keyframes popIn{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
+.results-card h2{font-family:'Playfair Display',serif;font-size:1.8rem;margin-bottom:8px}
+.score-ring{width:140px;height:140px;border-radius:50%;margin:20px auto;display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:900;font-family:'Playfair Display',serif;border:6px solid var(--border)}
+.score-ring.great{border-color:var(--success);color:var(--success);background:var(--success-bg)}
+.score-ring.ok{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.score-ring.needs-work{border-color:var(--error);color:var(--error);background:var(--error-bg)}
+.results-card .msg{font-size:1.1rem;margin:16px 0;color:var(--ink-light)}
+.missed-list{text-align:left;margin:20px 0;padding:16px;background:var(--bg);border-radius:8px;max-height:200px;overflow-y:auto}
+.missed-list h3{font-size:0.9rem;font-weight:700;color:var(--error);margin-bottom:8px}
+.missed-list .missed-item{font-size:0.88rem;padding:4px 0;border-bottom:1px solid var(--border);color:var(--ink-light)}
+.missed-list .missed-item:last-child{border:none}
+.close-btn{background:var(--ink);color:white;border:none;padding:12px 36px;border-radius:24px;font-size:1rem;cursor:pointer;margin-top:16px;font-family:'Source Sans 3',sans-serif;font-weight:600}
+.status-msg{margin-top:12px;font-size:0.9rem;color:var(--ink-light)}
+
+/* Sorting table for Q28 */
+.sort-table{width:100%;border-collapse:collapse;margin-top:12px}
+.sort-table th{background:var(--accent-bg);padding:10px;font-size:0.9rem;text-align:center;border:1px solid var(--border)}
+.sort-table td{padding:8px;text-align:center;border:1px solid var(--border);min-width:60px}
+.sort-table select{padding:6px;border:1px solid var(--border);border-radius:4px;font-family:'Source Sans 3',sans-serif;font-size:0.9rem;background:white}
+
+/* Review mode */
+.review-btn{background:var(--accent);color:white;border:none;padding:12px 36px;border-radius:24px;font-size:1rem;cursor:pointer;margin-top:8px;font-family:'Source Sans 3',sans-serif;font-weight:600}
+.review-btn:hover{background:var(--accent-light)}
+.q-card.review-wrong{border-left-color:var(--error);background:#fffbfb}
+.q-card.review-correct{border-left-color:var(--success);background:#fbfff9}
+.explanation{margin-top:12px;padding:14px 16px;border-radius:8px;font-size:0.92rem;line-height:1.6;display:none}
+.explanation.show{display:block}
+.explanation.correct-exp{background:var(--success-bg);border-left:3px solid var(--success);color:var(--success)}
+.explanation.wrong-exp{background:var(--error-bg);border-left:3px solid var(--error);color:var(--ink)}
+.explanation strong{color:var(--success)}
+.explanation.wrong-exp strong{color:var(--error)}
+.options label.correct-answer{border-color:var(--success);background:var(--success-bg)}
+.options label.wrong-answer{border-color:var(--error);background:var(--error-bg)}
+</style>
+<style>/* sharing copy: no student tracking */ .student-info,.student,.status-msg,.status{display:none!important}</style>
+</head>
+<body>
+
+<!-- ========================== -->
+<!-- IMPORTANT: Replace this URL with your deployed Google Apps Script URL -->
+<!-- ========================== -->
+<script>
+const GOOGLE_SCRIPT_URL = ""; // sharing copy: results are never sent anywhere
+</script>
+
+<div class="header">
+  <h1>A Common Bond — Practice Test</h1>
+  <div class="meta">19 Questions · Use the article and your notes on the documentary</div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<div class="container" id="mainContainer">
+
+<div class="student-info">
+  <h2>Before You Begin</h2>
+  <div class="form-row">
+    <label><span>Your Name (First &amp; Last)</span><input type="text" id="studentName" placeholder="e.g. John Smith"></label>
+    <label><span>Class Period</span>
+      <select id="studentPeriod">
+        <option value="">Select...</option>
+        <option>Period 1</option><option>Period 2</option><option>Period 3</option>
+        <option>Period 4</option><option>Period 5</option><option>Period 6</option>
+        <option>Period 7</option><option>Period 8</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+<div id="questionsContainer"></div>
+
+<div class="submit-section">
+  <button class="submit-btn" id="submitBtn" onclick="submitTest()">Submit Test</button>
+</div>
+
+</div>
+
+<div class="results-overlay" id="resultsOverlay">
+  <div class="results-card">
+    <h2>Your Results</h2>
+    <div class="score-ring" id="scoreRing">-</div>
+    <div class="msg" id="resultsMsg"></div>
+    <div class="missed-list" id="missedList" style="display:none">
+      <h3>Questions to Review:</h3>
+      <div id="missedItems"></div>
+    </div>
+    <div class="status-msg" id="statusMsg"></div>
+    <button class="review-btn" id="reviewBtn" onclick="reviewMissed()" style="display:none">Review What You Missed</button>
+    <button class="close-btn" onclick="document.getElementById('resultsOverlay').classList.remove('show')">Close</button>
+  </div>
+</div>
+
+<script>
+// ============================
+// QUESTION DATA
+// ============================
+const questions = [
+ {
+  "id": 1,
+  "section": "Section 1: “A Common Bond”",
+  "type": "mc",
+  "text": "Based on the subheading “Part 1: A Second Home,” what will Part 1 of the article most likely focus on?",
+  "choices": [
+   "How students travel from their home countries to New York",
+   "How the school makes new immigrants feel welcomed and cared for",
+   "Why some students decide to move back to their home countries",
+   "How students find apartments for their families in the city"
+  ],
+  "answer": 1,
+  "explain": "A “second home” is a place where you feel safe and welcome. Part 1 describes the close relationships at the school, and the principal says the school feels “like home.”"
+ },
+ {
+  "id": 2,
+  "type": "mc",
+  "text": "Read this sentence from paragraph 21. What does capitalize mean as it is used here?",
+  "excerpt": "“Teenage immigrants know a lot about life and academics from their home country. We should think about ways to capitalize on that.”",
+  "choices": [
+   "to write using capital letters",
+   "to provide money for a business",
+   "to use something to your advantage",
+   "to make something the most important city"
+  ],
+  "answer": 2,
+  "explain": "Capitalize has several meanings. Here Luft means schools should use what students already know to help them learn, so it means “to use something to your advantage.”"
+ },
+ {
+  "id": 3,
+  "type": "twopart",
+  "text": "This question has two parts. Answer Part A, then Part B.",
+  "textA": "Why does the author include the details about Nourou in paragraph 5?",
+  "choicesA": [
+   "To show that many students already speak several languages before learning English",
+   "To explain why Nourou’s family chose to live in Brooklyn",
+   "To prove that students from West Africa learn English the fastest",
+   "To describe what Nourou wants to do after high school"
+  ],
+  "answerA": 0,
+  "textB": "Which detail from paragraph 5 best supports your answer to Part A?",
+  "choicesB": [
+   "“Take Nourou, a rising senior at the International High School . . .”",
+   "“. . . who immigrated from Guinea in West Africa when she was 12 . . .”",
+   "“In her native country, Nourou grew up speaking Fulani, as well as Susu and Mandinka.”",
+   "“. . . along with her mother, older brother, and little sister.”"
+  ],
+  "answerB": 2,
+  "explain": "Nourou spoke three languages before English, so English is her fourth. That example supports the point in paragraph 4 that English often isn’t a second language for these students."
+ },
+ {
+  "id": 4,
+  "type": "mc",
+  "text": "Look at the pie chart “Percentage of English Language Learners in Public Schools Across the United States.” Which statement is supported by the chart?",
+  "choices": [
+   "New York has more English language learners than any other state.",
+   "Texas has a larger share of English language learners than California.",
+   "Almost half of the country’s English language learners live outside the four states shown.",
+   "Florida and New York together have more English language learners than Texas."
+  ],
+  "answer": 2,
+  "explain": "“All others” is 44%, almost half. California (29%) is largest, not New York (4%), and Florida plus New York (9%) is less than Texas (18%)."
+ },
+ {
+  "id": 5,
+  "type": "mc",
+  "text": "What does the bar graph “Four-Year Graduation Rates in New York City (2016)” show?",
+  "choices": [
+   "ELL students at Internationals Network schools graduate at a slightly higher rate than all New York City students.",
+   "All New York City students graduate at a much higher rate than ELLs at Internationals Network schools.",
+   "ELL students graduate at the same rate no matter which school they attend.",
+   "Fewer than half of all New York City students graduate in four years."
+  ],
+  "answer": 0,
+  "explain": "The Internationals Network bar is 74% and the bar for all NYC students is 72.6%, so it is slightly higher. ELLs at other NYC schools graduate at only 31%."
+ },
+ {
+  "id": 6,
+  "type": "multi",
+  "text": "Which TWO details from Part 2 show students honoring traditions from their home countries while taking part in an American custom? (Select two.)",
+  "choices": [
+   "The prom committee watched Hollywood prom movies as research.",
+   "A girl from Bangladesh wore a sari as her prom dress.",
+   "Students bought corsages for their dates.",
+   "All the students danced to music from around the world.",
+   "Students worry about where to sit in the cafeteria."
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "explain": "The sari and the music from around the world are the “international touches” students added to an American prom. The movies and corsages are American customs, and cafeteria worries are not about prom traditions."
+ },
+ {
+  "id": 7,
+  "type": "mc",
+  "text": "How does the principal’s statement in paragraph 19 develop the idea in the subheading “Part 2: A New Identity”?",
+  "excerpt": "“Coming to a new place changes you,” she adds, “but it does not mean that you leave everything behind or erase your past.”",
+  "choices": [
+   "It shows that students must replace their old identity with an American one.",
+   "It shows that a new identity builds on a student’s background instead of replacing it.",
+   "It shows that students do not change at all when they move to a new country.",
+   "It shows that the principal wants students to return to their home countries."
+  ],
+  "answer": 1,
+  "explain": "The principal says moving changes you, but you don’t erase your past. The new identity adds American experiences to the culture students already have."
+ },
+ {
+  "id": 8,
+  "type": "mc",
+  "text": "In paragraph 23, Joe Luft compares a student’s native language to a carpenter’s hammer. What point is he making?",
+  "choices": [
+   "Students should study carpentry along with English.",
+   "Learning English is as hard as building a house.",
+   "A student’s native language is an important tool that should not be taken away.",
+   "Teachers should give students new tools to replace their old ones."
+  ],
+  "answer": 2,
+  "explain": "You wouldn’t take a carpenter’s most important tool away. Luft says telling students not to use their language is just as unhelpful."
+ },
+ {
+  "id": 9,
+  "type": "mc",
+  "text": "Which statement best expresses the central idea of “A Common Bond”?",
+  "choices": [
+   "Immigrant students should attend regular high schools to learn American culture faster.",
+   "The International High School helps immigrant students succeed by building a family-like community that values their languages and cultures.",
+   "Most immigrant students in New York City want to become doctors, athletes, or film directors.",
+   "Learning English is the only challenge that new immigrant students face."
+  ],
+  "answer": 1,
+  "explain": "All three parts support this: the school feels like a second home (Part 1), students build identities that keep their cultures (Part 2), and using native languages helps them learn and graduate (Part 3)."
+ },
+ {
+  "id": 10,
+  "section": "Section 2: “New Immigrants Share Their Stories” & Comparing",
+  "type": "mc",
+  "text": "What is the Building Bridges project shown in the documentary?",
+  "choices": [
+   "A program that builds new schools for immigrant students",
+   "A project where Newcomers High School students share their immigration stories and St. Luke’s students interview them",
+   "A class trip where St. Luke’s students travel to other countries",
+   "A contest to see which school can write the best letters"
+  ],
+  "answer": 1,
+  "explain": "In Building Bridges, students from Newcomers tell their personal stories, and St. Luke’s students interview them and turn what they learn into research papers."
+ },
+ {
+  "id": 11,
+  "type": "mc",
+  "text": "What can the documentary show that a printed article cannot?",
+  "choices": [
+   "Statistics about how many immigrants live in each state",
+   "The students’ voices, faces, and feelings as they tell their own stories",
+   "The exact number of countries the students come from",
+   "Quotes from school leaders about their teaching approach"
+  ],
+  "answer": 1,
+  "explain": "Video lets viewers hear and see the students themselves. Statistics, numbers, and quotes can all appear in print."
+ },
+ {
+  "id": 12,
+  "type": "twopart",
+  "text": "This question has two parts. Answer Part A, then Part B.",
+  "textA": "What is one likely purpose of the documentary?",
+  "choicesA": [
+   "To convince viewers that immigrants should not come to the United States",
+   "To help viewers see young immigrants as real people instead of stereotypes",
+   "To teach viewers how to apply to Newcomers High School",
+   "To compare graduation rates at different New York City schools"
+  ],
+  "answerA": 1,
+  "textB": "Which detail from the documentary best supports your answer to Part A?",
+  "choicesB": [
+   "The students meet in person for the first time after exchanging letters.",
+   "Newcomers High School has students from more than 50 countries.",
+   "The St. Luke’s students begin to see that immigrants are people looking for safety and a better life.",
+   "St. Luke’s is a private middle school in Manhattan."
+  ],
+  "answerB": 2,
+  "explain": "The documentary breaks down stereotypes. The strongest support is that the St. Luke’s students come to see immigrants as people looking for safety and a better life."
+ },
+ {
+  "id": 13,
+  "type": "sorting",
+  "text": "Decide whether each description fits the article, the documentary, or both.",
+  "options": [
+   "Article",
+   "Documentary",
+   "Both"
+  ],
+  "items": [
+   {
+    "label": "Uses graphs to present statistics",
+    "answer": "Article"
+   },
+   {
+    "label": "Shows students meeting in person after writing letters",
+    "answer": "Documentary"
+   },
+   {
+    "label": "Focuses on immigrant students at a school in New York City",
+    "answer": "Both"
+   },
+   {
+    "label": "Is divided into three parts with subheadings",
+    "answer": "Article"
+   },
+   {
+    "label": "Follows a partnership between two different schools",
+    "answer": "Documentary"
+   }
+  ],
+  "explain": "Only the article has graphs and subheadings. Only the documentary follows the Building Bridges partnership. Both focus on immigrant students in New York City."
+ },
+ {
+  "id": 14,
+  "type": "mc",
+  "text": "How are the purposes of the article and the documentary alike?",
+  "choices": [
+   "Both try to persuade readers to move to New York City.",
+   "Both aim to help audiences understand the experiences of young immigrants.",
+   "Both mainly explain the history of immigration laws.",
+   "Both compare test scores at different schools."
+  ],
+  "answer": 1,
+  "explain": "The article and the documentary both show what life is like for young immigrants and help audiences understand them."
+ },
+ {
+  "id": 15,
+  "section": "Section 3: Punctuation (Semicolons, Colons, Parentheses)",
+  "type": "mc",
+  "text": "Which is the best way to correct this run-on sentence?",
+  "excerpt": "Daniel hopes to play for the Yankees Lobsang wants to become a film director.",
+  "choices": [
+   "Daniel hopes to play for the Yankees, Lobsang wants to become a film director.",
+   "Daniel hopes to play for the Yankees; Lobsang wants to become a film director.",
+   "Daniel hopes to play for the Yankees: Lobsang, wants to become a film director.",
+   "Daniel hopes (to play for the Yankees) Lobsang wants to become a film director."
+  ],
+  "answer": 1,
+  "explain": "Both parts are complete sentences with related ideas, so a semicolon joins them. A comma alone creates a comma splice."
+ },
+ {
+  "id": 16,
+  "type": "mc",
+  "text": "Which revision correctly uses parentheses to set off extra information?",
+  "excerpt": "The International High School which opened in 2004 serves recent immigrants and refugees.",
+  "choices": [
+   "The International High School (which opened in 2004) serves recent immigrants and refugees.",
+   "The International High School which (opened in 2004 serves) recent immigrants and refugees.",
+   "(The International High School) which opened in 2004 serves recent immigrants and refugees.",
+   "The International High School which opened in 2004 serves (recent immigrants and refugees)."
+  ],
+  "answer": 0,
+  "explain": "“Which opened in 2004” is extra information. The sentence still makes sense without it, so it goes inside parentheses."
+ },
+ {
+  "id": 17,
+  "type": "mc",
+  "text": "Where should a colon go in this sentence?",
+  "excerpt": "Before English, Nourou spoke three languages Fulani, Susu, and Mandinka.",
+  "choices": [
+   "After “Before”",
+   "After “Nourou”",
+   "After “languages”",
+   "After “Susu”"
+  ],
+  "answer": 2,
+  "explain": "A colon comes after a complete sentence to introduce a list. “Before English, Nourou spoke three languages” is complete, and the list follows."
+ },
+ {
+  "id": 18,
+  "type": "mc",
+  "text": "Which sentence uses a semicolon correctly?",
+  "choices": [
+   "The students made friends from; Yemen, Mexico, and Pakistan.",
+   "Lobsang graduated; and plans to study theater.",
+   "The school feels like a family; everyone cares about each other.",
+   "Because the school values relationships; students feel at home."
+  ],
+  "answer": 2,
+  "explain": "A semicolon joins two complete, related sentences. Only choice C has a complete sentence on both sides."
+ },
+ {
+  "id": 19,
+  "type": "written",
+  "text": "How do the subheadings in “A Common Bond” help organize the article? Explain what one subheading tells the reader and use at least one detail from that part of the article."
+ }
+];
+
+// ============================
+// RENDER QUESTIONS
+// ============================
+const container = document.getElementById('questionsContainer');
+let currentSection = '';
+const totalScored = questions.filter(q => q.type !== 'written').length;
+
+questions.forEach((q, idx) => {
+  // Section divider
+  if (q.section && q.section !== currentSection) {
+    currentSection = q.section;
+    const div = document.createElement('div');
+    div.className = 'section-divider';
+    div.textContent = q.section;
+    container.appendChild(div);
+  }
+
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  card.id = 'q' + q.id;
+  let html = `<div class="q-num">QUESTION ${q.id}</div>`;
+  if (q.text) html += `<div class="q-text">${q.text}</div>`;
+  if (q.excerpt) html += `<div class="q-excerpt">${q.excerpt}</div>`;
+
+  if (q.type === 'mc') {
+    html += `<div class="options">`;
+    q.choices.forEach((c, ci) => {
+      html += `<label onclick="selectOption(this)"><input type="radio" name="q${q.id}" value="${ci}"> ${c}</label>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'multi') {
+    html += `<div class="options">`;
+    q.choices.forEach((c, ci) => {
+      html += `<label onclick="selectMulti(this)"><input type="checkbox" name="q${q.id}" value="${ci}"> ${c}</label>`;
+    });
+    html += `</div><div class="multi-note">Select exactly two answers.</div>`;
+  } else if (q.type === 'twopart') {
+    html += `<div class="q-sub">Part A</div><div class="q-text" style="font-weight:400;font-size:0.95rem">${q.textA}</div>`;
+    html += `<div class="options">`;
+    q.choicesA.forEach((c, ci) => {
+      html += `<label onclick="selectOption(this)"><input type="radio" name="q${q.id}a" value="${ci}"> ${c}</label>`;
+    });
+    html += `</div>`;
+    html += `<div class="q-sub">Part B</div><div class="q-text" style="font-weight:400;font-size:0.95rem">${q.textB}</div>`;
+    html += `<div class="options">`;
+    q.choicesB.forEach((c, ci) => {
+      html += `<label onclick="selectOption(this)"><input type="radio" name="q${q.id}b" value="${ci}"> ${c}</label>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'sorting') {
+    html += `<table class="sort-table"><tr><th style="width:55%">Description</th><th>Source</th></tr>`;
+    q.items.forEach((item, ii) => {
+      html += `<tr><td style="text-align:left;font-size:0.9rem">${item.label}</td>`;
+      html += `<td><select name="q${q.id}_${ii}" onchange="markAnswered(${q.id})"><option value="">--</option>${(q.options||['Passage 1','Passage 2']).map(o=>`<option>${o}</option>`).join('')}</select></td></tr>`;
+    });
+    html += `</table>`;
+  } else if (q.type === 'written') {
+    html += `<textarea class="written-area" name="q${q.id}" placeholder="Write your response here..." oninput="markAnswered(${q.id})"></textarea>`;
+    html += `<div class="multi-note">Written responses are not auto-scored. Compare yours with the Short Response rubric.</div>`;
+  }
+
+  card.innerHTML = html;
+  container.appendChild(card);
+});
+
+function selectOption(label) {
+  const options = label.closest('.options');
+  options.querySelectorAll('label').forEach(l => l.classList.remove('selected'));
+  label.classList.add('selected');
+  label.querySelector('input').checked = true;
+  // Mark card
+  const card = label.closest('.q-card');
+  card.classList.add('answered');
+  updateProgress();
+}
+
+function selectMulti(label) {
+  label.classList.toggle('selected');
+  const inp = label.querySelector('input');
+  inp.checked = !inp.checked;
+  label.closest('.q-card').classList.add('answered');
+  updateProgress();
+}
+
+function markAnswered(qid) {
+  document.getElementById('q'+qid).classList.add('answered');
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = document.querySelectorAll('.q-card.answered').length;
+  const pct = Math.round((answered / questions.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// ============================
+// SCORING & SUBMISSION
+// ============================
+function submitTest() {
+  const name = document.getElementById('studentName').value.trim();
+  const period = document.getElementById('studentPeriod').value;
+
+
+  let score = 0;
+  const missed = [];
+
+  questions.forEach(q => {
+    if (q.type === 'written') return; // Not scored
+
+    if (q.type === 'mc') {
+      const sel = document.querySelector(`input[name="q${q.id}"]:checked`);
+      if (sel && parseInt(sel.value) === q.answer) { score++; }
+      else { missed.push(`Q${q.id}`); }
+    } else if (q.type === 'multi') {
+      const checked = Array.from(document.querySelectorAll(`input[name="q${q.id}"]:checked`)).map(i=>parseInt(i.value));
+      const correct = q.answer.slice().sort();
+      checked.sort();
+      if (JSON.stringify(checked) === JSON.stringify(correct)) { score++; }
+      else { missed.push(`Q${q.id}`); }
+    } else if (q.type === 'twopart') {
+      const selA = document.querySelector(`input[name="q${q.id}a"]:checked`);
+      const selB = document.querySelector(`input[name="q${q.id}b"]:checked`);
+      let partScore = 0;
+      if (selA && parseInt(selA.value) === q.answerA) partScore++;
+      else missed.push(`Q${q.id}A`);
+      if (selB && parseInt(selB.value) === q.answerB) partScore++;
+      else missed.push(`Q${q.id}B`);
+      score += partScore;
+    } else if (q.type === 'sorting') {
+      let allCorrect = true;
+      q.items.forEach((item, ii) => {
+        const sel = document.querySelector(`select[name="q${q.id}_${ii}"]`);
+        if (!sel || sel.value !== item.answer) allCorrect = false;
+      });
+      if (allCorrect) score++;
+      else missed.push(`Q${q.id}`);
+    }
+  });
+
+  // Calculate total possible (two-part questions count as 2 each)
+  let totalPossible = 0;
+  questions.forEach(q => {
+    if (q.type === 'written') return;
+    if (q.type === 'twopart') totalPossible += 2;
+    else totalPossible += 1;
+  });
+
+  const pct = Math.round((score / totalPossible) * 100);
+
+  // Show results
+  const ring = document.getElementById('scoreRing');
+  ring.textContent = pct + '%';
+  ring.className = 'score-ring ' + (pct >= 80 ? 'great' : pct >= 60 ? 'ok' : 'needs-work');
+
+  const msg = document.getElementById('resultsMsg');
+  msg.textContent = `You scored ${score} out of ${totalPossible} (${pct}%)`;
+
+  if (missed.length > 0) {
+    document.getElementById('missedList').style.display = 'block';
+    document.getElementById('missedItems').innerHTML = missed.map(m => `<div class="missed-item">${m}</div>`).join('');
+  }
+
+  document.getElementById('resultsOverlay').classList.add('show');
+
+  // Send to Google Sheets
+  const statusMsg = document.getElementById('statusMsg');
+  if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE") {
+    statusMsg.textContent = 'Saving your results...';
+    fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        type: 'quiz',
+        name: name,
+        period: period,
+        score: score,
+        total: totalPossible,
+        missed: missed.join(', ') || 'None',
+        test: 'Practice Test 1',
+        percent: pct,
+        answers: collectAnswers(),
+        written: collectWritten()
+      })
+    }).then(() => {
+      statusMsg.textContent = 'Results saved successfully!';
+    }).catch(() => {
+      statusMsg.textContent = 'Could not save results. Show this screen to your teacher.';
+    });
+  } else {
+    statusMsg.textContent = 'Results not saved (no tracking URL configured).';
+  }
+
+  document.getElementById('submitBtn').disabled = true;
+
+  // Show review button if they missed any
+  if (missed.length > 0) {
+    document.getElementById('reviewBtn').style.display = 'inline-block';
+    window._missedIds = missed; // store for review
+  }
+}
+
+// ============================
+// REVIEW MISSED QUESTIONS
+// ============================
+function reviewMissed() {
+  document.getElementById('resultsOverlay').classList.remove('show');
+
+  // Scroll to top
+  window.scrollTo({top: 0, behavior: 'smooth'});
+
+  // For each question, show correct/wrong highlighting and explanation
+  questions.forEach(q => {
+    if (q.type === 'written') return;
+    const card = document.getElementById('q' + q.id);
+    if (!card) return;
+
+    // Remove old review classes
+    card.classList.remove('review-wrong', 'review-correct');
+
+    // Remove existing explanations
+    const oldExp = card.querySelector('.explanation');
+    if (oldExp) oldExp.remove();
+
+    if (q.type === 'mc') {
+      const sel = document.querySelector(`input[name="q${q.id}"]:checked`);
+      const labels = card.querySelectorAll('.options label');
+      const isCorrect = sel && parseInt(sel.value) === q.answer;
+
+      if (!isCorrect) {
+        card.classList.add('review-wrong');
+        // Mark wrong answer
+        if (sel) labels[parseInt(sel.value)].classList.add('wrong-answer');
+        // Highlight correct answer
+        labels[q.answer].classList.add('correct-answer');
+        // Add explanation
+        if (q.explain) {
+          const exp = document.createElement('div');
+          exp.className = 'explanation wrong-exp show';
+          exp.innerHTML = '<strong>Correct answer: ' + q.choices[q.answer] + '</strong><br>' + q.explain;
+          card.appendChild(exp);
+        }
+      } else {
+        card.classList.add('review-correct');
+        labels[q.answer].classList.add('correct-answer');
+      }
+    } else if (q.type === 'multi') {
+      const checked = Array.from(document.querySelectorAll(`input[name="q${q.id}"]:checked`)).map(i=>parseInt(i.value));
+      const correct = q.answer.slice().sort();
+      checked.sort();
+      const isCorrect = JSON.stringify(checked) === JSON.stringify(correct);
+      const labels = card.querySelectorAll('.options label');
+
+      if (!isCorrect) {
+        card.classList.add('review-wrong');
+        checked.forEach(i => { if (!q.answer.includes(i)) labels[i].classList.add('wrong-answer'); });
+        q.answer.forEach(i => labels[i].classList.add('correct-answer'));
+        if (q.explain) {
+          const exp = document.createElement('div');
+          exp.className = 'explanation wrong-exp show';
+          exp.innerHTML = '<strong>Correct answers: ' + q.answer.map(i => q.choices[i]).join(' & ') + '</strong><br>' + q.explain;
+          card.appendChild(exp);
+        }
+      } else {
+        card.classList.add('review-correct');
+      }
+    } else if (q.type === 'twopart') {
+      const selA = document.querySelector(`input[name="q${q.id}a"]:checked`);
+      const selB = document.querySelector(`input[name="q${q.id}b"]:checked`);
+      const correctA = selA && parseInt(selA.value) === q.answerA;
+      const correctB = selB && parseInt(selB.value) === q.answerB;
+
+      // Get Part A and Part B option groups
+      const allOptions = card.querySelectorAll('.options');
+      const labelsA = allOptions[0] ? allOptions[0].querySelectorAll('label') : [];
+      const labelsB = allOptions[1] ? allOptions[1].querySelectorAll('label') : [];
+
+      if (!correctA || !correctB) {
+        card.classList.add('review-wrong');
+        if (!correctA && selA) labelsA[parseInt(selA.value)].classList.add('wrong-answer');
+        if (labelsA[q.answerA]) labelsA[q.answerA].classList.add('correct-answer');
+        if (!correctB && selB) labelsB[parseInt(selB.value)].classList.add('wrong-answer');
+        if (labelsB[q.answerB]) labelsB[q.answerB].classList.add('correct-answer');
+        if (q.explain) {
+          const exp = document.createElement('div');
+          exp.className = 'explanation wrong-exp show';
+          let txt = '';
+          if (!correctA) txt += '<strong>Part A correct: ' + q.choicesA[q.answerA] + '</strong><br>';
+          if (!correctB) txt += '<strong>Part B correct: ' + q.choicesB[q.answerB] + '</strong><br>';
+          txt += q.explain;
+          exp.innerHTML = txt;
+          card.appendChild(exp);
+        }
+      } else {
+        card.classList.add('review-correct');
+      }
+    } else if (q.type === 'sorting') {
+      let allCorrect = true;
+      q.items.forEach((item, ii) => {
+        const sel = document.querySelector(`select[name="q${q.id}_${ii}"]`);
+        if (!sel || sel.value !== item.answer) allCorrect = false;
+      });
+      if (!allCorrect) {
+        card.classList.add('review-wrong');
+        if (q.explain) {
+          const exp = document.createElement('div');
+          exp.className = 'explanation wrong-exp show';
+          exp.innerHTML = '<strong>Correct sorting:</strong><br>' + q.items.map(i => i.label + ' \u2192 ' + i.answer).join('<br>') + '<br><br>' + q.explain;
+          card.appendChild(exp);
+        }
+      } else {
+        card.classList.add('review-correct');
+      }
+    }
+  });
+
+  // Scroll to first missed question
+  if (window._missedIds && window._missedIds.length > 0) {
+    const firstMissed = window._missedIds[0].replace(/[AB]$/, '');
+    const el = document.getElementById('q' + firstMissed.replace('Q',''));
+    if (el) setTimeout(() => el.scrollIntoView({behavior:'smooth', block:'center'}), 300);
+  }
+}
+
+// (Answer collection is unused in the sharing copy.)
+function collectAnswers() {
+  const L = i => String.fromCharCode(65 + parseInt(i));
+  return questions.filter(q => q.type !== 'written').map(q => {
+    let a = '-';
+    if (q.type === 'mc') { const s = document.querySelector(`input[name="q${q.id}"]:checked`); if (s) a = L(s.value); }
+    else if (q.type === 'multi') { const c = [...document.querySelectorAll(`input[name="q${q.id}"]:checked`)].map(i => L(i.value)); if (c.length) a = c.join('+'); }
+    else if (q.type === 'twopart') {
+      const sa = document.querySelector(`input[name="q${q.id}a"]:checked`), sb = document.querySelector(`input[name="q${q.id}b"]:checked`);
+      a = 'A:' + (sa ? L(sa.value) : '-') + ' B:' + (sb ? L(sb.value) : '-');
+    } else if (q.type === 'sorting') {
+      a = q.items.map((it, ii) => { const s = document.querySelector(`select[name="q${q.id}_${ii}"]`); return (s && s.value) ? s.value[0] : '-'; }).join('');
+    }
+    return 'Q' + q.id + ' ' + a;
+  }).join('; ');
+}
+function collectWritten() {
+  return questions.filter(q => q.type === 'written').map(q => {
+    const t = document.querySelector(`textarea[name="q${q.id}"]`);
+    return (t && t.value.trim()) || '(blank)';
+  }).join('\n\n');
+}
+</script>
+</body>
+</html>
